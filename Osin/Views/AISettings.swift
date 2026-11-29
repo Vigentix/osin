@@ -30,7 +30,7 @@ struct AISettings: View {
                         Spacer()
                         if !runner.detected {
                             ProgressView().controlSize(.small)
-                        } else if runner.installed[provider] == nil {
+                        } else if runner.location(of: provider) == nil {
                             Text("Not found").foregroundStyle(.secondary)
                         } else if let message = added[provider] {
                             Text(message).foregroundStyle(.secondary)
@@ -59,7 +59,7 @@ struct AISettings: View {
     }
 
     private func add(_ provider: AgentRunner.Provider) {
-        guard let executable = runner.installed[provider], let osin = Bundle.main.executableURL else { return }
+        guard let executable = runner.location(of: provider), let osin = Bundle.main.executableURL else { return }
         working = provider
         Task {
             let ok = await AIIntegration.add(provider, executable: executable, osin: osin)

@@ -2289,6 +2289,16 @@
     "E %@": {
       "shouldTranslate": false
     },
+    "Each item comes with a reason. Nothing is touched yet.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi mục đều kèm lý do. Chưa có gì bị động tới."
+          }
+        }
+      }
+    },
     "Empty Trash": {
       "localizations": {
         "vi": {
@@ -3058,6 +3068,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy có thể tự giảm hiệu năng để hạ nhiệt."
+          }
+        }
+      }
+    },
+    "It proposes a list": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI đề xuất danh sách"
+          }
+        }
+      }
+    },
+    "It sees folder names and sizes and what Osin knows about them. Never file contents or your documents.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI chỉ thấy tên thư mục, dung lượng và những gì Osin biết về chúng. Không bao giờ thấy nội dung tệp hay tài liệu của bạn."
           }
         }
       }
@@ -4032,6 +4062,16 @@
         }
       }
     },
+    "Not found. Install it and sign in from Terminal (%@), then check again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy. Hãy cài và đăng nhập trong Terminal (%@), rồi kiểm tra lại."
+          }
+        }
+      }
+    },
     "Not locked": {
       "localizations": {
         "vi": {
@@ -4565,6 +4605,16 @@
         }
       }
     },
+    "Osin runs Claude Code or Codex on this Mac, signed in with your own account, and lets it look at folder sizes through Osin. You get a list to review here; nothing is removed until you choose.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osin chạy Claude Code hoặc Codex ngay trên máy này, bằng tài khoản bạn đã đăng nhập, và cho AI xem dung lượng thư mục qua Osin. Bạn nhận một danh sách để duyệt tại đây; không có gì bị xoá cho tới khi bạn chọn."
+          }
+        }
+      }
+    },
     "Osin sums up each week: how healthy your Mac was, what it cleaned and which apps were busiest.": {
       "localizations": {
         "vi": {
@@ -5074,6 +5124,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đọc %1$@ · ghi %2$@"
+          }
+        }
+      }
+    },
+    "Ready. Uses the account you signed in with in Terminal.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẵn sàng. Dùng tài khoản bạn đã đăng nhập trong Terminal."
           }
         }
       }
@@ -5984,6 +6044,16 @@
         }
       }
     },
+    "Start with %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu với %@"
+          }
+        }
+      }
+    },
     "Startup": {
       "localizations": {
         "vi": {
@@ -6244,6 +6314,16 @@
         }
       }
     },
+    "The AI looks around": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI xem xét"
+          }
+        }
+      }
+    },
     "The background scan skips Downloads and unused toolchains. Rescan to include them.": {
       "localizations": {
         "vi": {
@@ -6480,6 +6560,16 @@
         }
       }
     },
+    "Too old to be limited to Osin's tools. Update it, then check again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản quá cũ, không giới hạn được chỉ dùng công cụ của Osin. Hãy cập nhật rồi kiểm tra lại."
+          }
+        }
+      }
+    },
     "Tool settings": {
       "localizations": {
         "vi": {
@@ -6596,6 +6686,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các thay đổi chưa lưu trong ứng dụng này sẽ mất."
+          }
+        }
+      }
+    },
+    "Untick what you want to keep and move the rest to the Trash. You can restore it from History.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ chọn những gì muốn giữ, rồi chuyển phần còn lại vào Thùng rác. Có thể khôi phục từ Lịch sử."
           }
         }
       }
@@ -6989,6 +7089,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bạn có thể đổi bất cứ lúc nào trong Cài đặt."
+          }
+        }
+      }
+    },
+    "You decide": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn quyết định"
+          }
+        }
+      }
+    },
+    "Your AI": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI của bạn"
           }
         }
       }

@@ -1,7 +1,9 @@
 import Foundation
 import OsinCore
 
-/// Finds the CLIs through the user's login shell (so nvm and Homebrew paths are known).
+/// Finds the CLIs the way the user's terminal would. Apps start with a bare PATH, and version managers
+/// such as nvm are often set up only in `~/.zshrc`, so this asks a login shell, then an interactive one,
+/// then looks in the usual install folders.
 enum CLILocator {
     struct Found {
         var path = ProcessRunnerPath.fallback
@@ -11,31 +13,55 @@ enum CLILocator {
 
     nonisolated static func locate() async -> Found {
         let shell = ProcessInfo.processInfo.environment["SHELL"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? "/bin/zsh"
-        let script = #"printf 'OSIN_PATH=%s\n' "$PATH"; printf 'OSIN_CLAUDE=%s\n' "$(command -v claude)"; printf 'OSIN_CODEX=%s\n' "$(command -v codex)""#
-        let text = await run(URL(fileURLWithPath: shell), ["-l", "-c", script], path: nil) ?? ""
+        var found = await ask(shell, interactive: false)
+        if found.claude == nil || found.codex == nil {
+            let interactive = await ask(shell, interactive: true)
+            found.claude = found.claude ?? interactive.claude
+            found.codex = found.codex ?? interactive.codex
+            if interactive.path.count > found.path.count {
+                found.path = interactive.path
+            }
+        }
+        found.claude = found.claude ?? wellKnown("claude")
+        found.codex = found.codex ?? wellKnown("codex")
+        // npm-installed CLIs need their own folder (and node beside them) on PATH.
+        for tool in [found.claude, found.codex].compactMap(\.self) {
+            let folder = tool.deletingLastPathComponent().path
+            if !found.path.split(separator: ":").contains(Substring(folder)) {
+                found.path = folder + ":" + found.path
+            }
+        }
+        return found
+    }
+
+    private nonisolated static func ask(_ shell: String, interactive: Bool) async -> Found {
+        let script = #"printf '\nOSIN_PATH=%s\n' "$PATH"; printf 'OSIN_CLAUDE=%s\n' "$(command -v claude)"; printf 'OSIN_CODEX=%s\n' "$(command -v codex)""#
+        let text = await run(URL(fileURLWithPath: shell), [interactive ? "-ilc" : "-lc", script], path: nil) ?? ""
         var found = Found()
         for line in text.split(whereSeparator: \.isNewline) {
             let parts = line.split(separator: "=", maxSplits: 1).map(String.init)
-            guard parts.count == 2, parts[1].hasPrefix("/") || parts[0] == "OSIN_PATH" else { continue }
+            guard parts.count == 2, parts[1].hasPrefix("/") else { continue }
             switch parts[0] {
-            case "OSIN_PATH": if !parts[1].isEmpty {
-                    found.path = parts[1]
-                }
+            case "OSIN_PATH": found.path = parts[1]
             case "OSIN_CLAUDE": found.claude = executable(parts[1])
             case "OSIN_CODEX": found.codex = executable(parts[1])
             default: break
             }
         }
-        // Fallbacks when the shell gave nothing.
-        found.claude = found.claude ?? [
-            "~/.claude/local/claude",
-            "/opt/homebrew/bin/claude",
-            "/usr/local/bin/claude",
-            "~/.local/bin/claude"
-        ]
-        .lazy.compactMap { executable(($0 as NSString).expandingTildeInPath) }.first
-        found.codex = found.codex ?? ["/opt/homebrew/bin/codex", "/usr/local/bin/codex"].lazy.compactMap(executable).first
         return found
+    }
+
+    /// Usual install places: Homebrew, the native installers, npm under nvm (newest Node first), Volta, Bun.
+    private nonisolated static func wellKnown(_ name: String) -> URL? {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        var candidates = [
+            "/opt/homebrew/bin/\(name)", "/usr/local/bin/\(name)", "\(home)/.local/bin/\(name)", "\(home)/.\(name)/local/\(name)",
+            "\(home)/.volta/bin/\(name)", "\(home)/.bun/bin/\(name)", "\(home)/.npm-global/bin/\(name)"
+        ]
+        let nvm = "\(home)/.nvm/versions/node"
+        let versions = (try? FileManager.default.contentsOfDirectory(atPath: nvm)) ?? []
+        candidates += versions.sorted { $0.compare($1, options: .numeric) == .orderedDescending }.map { "\(nvm)/\($0)/bin/\(name)" }
+        return candidates.lazy.compactMap(executable).first
     }
 
     private nonisolated static func executable(_ path: String) -> URL? {

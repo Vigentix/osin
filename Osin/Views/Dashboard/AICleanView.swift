@@ -95,37 +95,25 @@ struct AICleanView: View {
                 ProgressView()
                 Text("Looking for Claude Code and Codex…").foregroundStyle(Theme.text2)
             }
-        } else if runner.installed.isEmpty {
-            VStack(spacing: 12) {
-                IconTile(systemName: "terminal", tint: Theme.text3, size: 44)
-                Text("Claude Code or Codex is needed").font(.system(size: 17, weight: .semibold))
-                Text("Install one of them and sign in from Terminal (claude or codex), then check again. Osin uses your own sign-in.")
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Theme.text2)
-                    .frame(maxWidth: 420)
-                Button("Check Again") { Task { await runner.detect() } }
-                    .buttonStyle(SecondaryButtonStyle())
-            }
         } else {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Clean with AI").font(.system(size: 24, weight: .bold)).tracking(-0.4)
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Clean with AI").font(.system(size: 24, weight: .bold)).tracking(-0.4)
+                        Text(
+                            // swiftlint:disable:next line_length
+                            "Osin runs Claude Code or Codex on this Mac, signed in with your own account, and lets it look at folder sizes through Osin. You get a list to review here; nothing is removed until you choose."
+                        )
+                        .foregroundStyle(Theme.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
                     if case let .failed(message) = runner.phase {
                         Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.poorText)
                     } else if case .finished(nil) = runner.phase {
                         Label("The AI finished without proposing anything.", systemImage: "info.circle").foregroundStyle(Theme.text2)
                     }
-                    if runner.installed.count > 1 {
-                        SegmentedPicker(
-                            options: runner.installed.keys.sorted { $0.rawValue < $1.rawValue }.map { (
-                                $0,
-                                LocalizedStringResource(stringLiteral: $0.title)
-                            ) },
-                            selection: Binding(get: { provider }, set: { providerName = $0.rawValue })
-                        )
-                    } else {
-                        Text("Uses \(provider.title)").foregroundStyle(Theme.text2)
-                    }
+                    steps
+                    providers
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Anything to keep or focus on? (optional)").font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.text2)
@@ -138,9 +126,10 @@ struct AICleanView: View {
                         .textFieldStyle(.roundedBorder)
                     }
                     HStack(spacing: 12) {
-                        Button("Start") { runner.start(provider, notes: notes) }
+                        Button("Start with \(provider.title)") { runner.start(provider, notes: notes) }
                             .buttonStyle(PrimaryButtonStyle(large: true))
                             .keyboardShortcut(.defaultAction)
+                            .disabled(runner.installed[provider] == nil)
                         Text("Takes a few minutes. You can keep working meanwhile.").font(.system(size: 12)).foregroundStyle(Theme.text3)
                     }
                 }
@@ -149,6 +138,94 @@ struct AICleanView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    /// The run, in order: look, propose, decide.
+    private var steps: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            step(
+                1,
+                "The AI looks around",
+                "It sees folder names and sizes and what Osin knows about them. Never file contents or your documents."
+            )
+            step(2, "It proposes a list", "Each item comes with a reason. Nothing is touched yet.")
+            step(3, "You decide", "Untick what you want to keep and move the rest to the Trash. You can restore it from History.")
+        }
+    }
+
+    private func step(_ number: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(verbatim: "\(number)")
+                .font(.system(size: 12, weight: .bold)).monospacedDigit()
+                .foregroundStyle(Theme.accent)
+                .frame(width: 22, height: 22)
+                .background(Theme.accent.opacity(0.14), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).fontWeight(.semibold)
+                Text(detail).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Which AI runs: both CLIs with what Osin found, the ready ones selectable.
+    private var providers: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Your AI").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
+                Spacer()
+                Button("Check Again") { Task { await runner.detect() } }
+                    .buttonStyle(.link)
+                    .font(.system(size: 12))
+            }
+            VStack(spacing: 0) {
+                ForEach(AgentRunner.Provider.allCases) { option in
+                    providerRow(option)
+                    if option != AgentRunner.Provider.allCases.last {
+                        Divider().overlay(Theme.border).padding(.leading, 44)
+                    }
+                }
+            }
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.border, lineWidth: 1))
+        }
+    }
+
+    private func providerRow(_ option: AgentRunner.Provider) -> some View {
+        let availability = runner.availability[option] ?? .notFound
+        let ready = runner.installed[option] != nil
+        let selected = ready && option == provider
+        return Button {
+            providerName = option.rawValue
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(selected ? Theme.accent : Theme.text3)
+                    .frame(width: 20)
+                    .padding(.top, 1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: option.title).fontWeight(.semibold).foregroundStyle(ready ? Theme.text : Theme.text3)
+                    Group {
+                        switch availability {
+                        case .ready:
+                            Text("Ready. Uses the account you signed in with in Terminal.")
+                        case .outdated:
+                            Text("Too old to be limited to Osin's tools. Update it, then check again.")
+                        case .notFound:
+                            Text("Not found. Install it and sign in from Terminal (\(option.rawValue)), then check again.")
+                        }
+                    }
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!ready)
     }
 
     // MARK: Running

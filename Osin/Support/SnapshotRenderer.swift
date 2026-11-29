@@ -28,7 +28,7 @@
         // swiftlint:disable:next function_parameter_count
         private static func prepare(
             monitor: SystemMonitor, scan: ScanCoordinator, keepAwake: KeepAwakeController, housekeeper: Housekeeper,
-            spaceLens: SpaceLensModel, aiProposals: AIProposalsModel
+            spaceLens: SpaceLensModel, agent: AgentRunner, aiProposals: AIProposalsModel
         ) async {
             if DemoData.isActive {
                 monitor.loadDemo()
@@ -38,6 +38,7 @@
                 housekeeper.loadDemo(DemoData.weeklySummaries())
                 spaceLens.loadDemo(DemoData.spaceTree())
                 aiProposals.loadDemo(DemoData.aiProposal())
+                agent.loadDemo()
             } else {
                 monitor.setVisible(.dashboard, true)
                 // Smart Scan is read-only; skip Downloads to avoid a permission prompt.
@@ -59,7 +60,7 @@
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             await prepare(
                 monitor: monitor, scan: scan, keepAwake: keepAwake, housekeeper: housekeeper,
-                spaceLens: spaceLens, aiProposals: aiProposals
+                spaceLens: spaceLens, agent: agent, aiProposals: aiProposals
             )
 
             let navigator = Navigator()
@@ -68,6 +69,9 @@
                 Screen(name: "cleanup", section: .cleanup, size: CGSize(width: 1200, height: 780), view: nil),
                 Screen(name: "space-lens", section: .cleanup, size: CGSize(width: 1200, height: 780), view: nil, cleanupTab: .spaceLens),
                 Screen(name: "ai-review", section: .cleanup, size: CGSize(width: 1200, height: 900), view: nil, cleanupTab: .cleanWithAI),
+                Screen(name: "ai-start", section: nil, size: CGSize(width: 900, height: 900), view: AnyView(
+                    AICleanView().environment(AIProposalsModel()).background(Theme.background)
+                )),
                 Screen(name: "activity", section: .activity, size: CGSize(width: 1200, height: 780), view: nil),
                 Screen(name: "system", section: .system, size: CGSize(width: 1200, height: 940), view: nil),
                 Screen(name: "system-scrolled", section: .system, size: CGSize(width: 1200, height: 700), view: nil, scrollY: 320),

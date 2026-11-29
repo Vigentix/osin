@@ -49,7 +49,35 @@ final class AgentRunner {
     private(set) var phase: Phase = .idle
     private(set) var steps: [Step] = []
     /// Installed CLIs, by provider (found once, through the user's login shell).
-    private(set) var installed: [Provider: URL] = [:]
+    /// What Osin found for each CLI.
+    enum Availability: Equatable {
+        case ready(URL)
+        /// Installed, but too old to be locked down to Osin's tools.
+        case outdated(URL)
+        case notFound
+    }
+
+    private(set) var availability: [Provider: Availability] = [:]
+
+    /// Where a CLI is, ready or not (adding Osin's tools to the user's own sessions needs no lockdown).
+    func location(of provider: Provider) -> URL? {
+        switch availability[provider] {
+        case let .ready(url), let .outdated(url): url
+        default: nil
+        }
+    }
+
+    /// CLIs Osin can run, by provider.
+    var installed: [Provider: URL] {
+        availability.compactMapValues {
+            if case let .ready(url) = $0 {
+                url
+            } else {
+                nil
+            }
+        }
+    }
+
     private(set) var detected = false
     private(set) var runID: String?
 
@@ -75,16 +103,24 @@ final class AgentRunner {
     func detect() async {
         let found = await CLILocator.locate()
         searchPath = found.path
-        var tools: [Provider: URL] = [:]
-        if let claude = found.claude, await CLILocator.supportsLockdown(.claude, at: claude, path: found.path) {
-            tools[.claude] = claude
+        var result: [Provider: Availability] = [:]
+        for provider in Provider.allCases {
+            guard let url = provider == .claude ? found.claude : found.codex else {
+                result[provider] = .notFound
+                continue
+            }
+            result[provider] = await CLILocator.supportsLockdown(provider, at: url, path: found.path) ? .ready(url) : .outdated(url)
         }
-        if let codex = found.codex, await CLILocator.supportsLockdown(.codex, at: codex, path: found.path) {
-            tools[.codex] = codex
-        }
-        installed = tools
+        availability = result
         detected = true
     }
+
+    #if DEBUG
+        func loadDemo() {
+            availability = [.claude: .ready(URL(fileURLWithPath: "/usr/local/bin/claude")), .codex: .notFound]
+            detected = true
+        }
+    #endif
 
     // MARK: Running
 
