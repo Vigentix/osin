@@ -1,8 +1,8 @@
 # Mirror of Casks/osin.rb in https://github.com/Vigentix/homebrew-tap (the tap is the source of truth).
 # After each release, update version and sha256 there; scripts/release.sh prints the DMG checksum.
 cask "osin" do
-  version "0.6.1"
-  sha256 "ebf875f666b0cfe5bce8d640ff2335d46c80cccf57586899c32bc6c1f759e1aa"
+  version "0.6.2"
+  sha256 "fa4a6aafee3862793934164c7c75b73f26604b6c856214aeea8aac21077d05be"
 
   url "https://github.com/Vigentix/osin/releases/download/v#{version}/Osin-#{version}.dmg"
   name "Osin"
