@@ -151,14 +151,14 @@ For everything no rule knows about, Space Lens measures your home folder (about 
 If you already use [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), Osin can run it to look through your home folder the way you would ask it in a chat, and propose what to remove. It is off until you turn it on in Settings › AI.
 
 - **The AI gets only Osin's tools:** disk overview, folder sizes, what Osin knows about a folder, Smart Scan results and Docker usage. It never sees file contents and has no terminal, no file access and no web: Osin starts the CLI with every built-in tool switched off.
-- **It can only propose.** You review every item with its reason, and what you choose goes to the Trash through the same checks as Space Lens. Protected places are refused, and an app's cache waits until that app is closed.
+- **It can only propose.** You review every item with its reason, and what you choose goes to the Trash through the same checks as Space Lens. Protected places are refused, and an app's cache waits until that app is closed, with a Quit button right on the item.
 - **Osin never signs in.** It uses the CLI you are already signed in to, so usage counts toward your own plan. Folder names and sizes are sent to Anthropic or OpenAI by that CLI, together with its usual instruction files (your `CLAUDE.md` or `AGENTS.md`), as in any session.
 
 You can also add Osin's tools to your own sessions (Settings › AI › Add Osin's Tools) and ask "clean up my Mac" from Claude Code or Codex; the proposal shows up in Osin for review.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/ai-review-dark.png">
-  <img src="docs/images/ai-review-light.png" alt="Clean with AI: Claude Code's proposal of 9.4 GB grouped into browser, developer caches, app caches and old projects, each item with a reason, Slack's cache waiting for Slack to quit, and Discard or Move to Trash">
+  <img src="docs/images/ai-review-light.png" alt="Clean with AI: Claude Code's proposal of 9.4 GB grouped into browser, developer caches, app caches and old projects, each item with a reason, Slack's cache waiting until Slack is closed with a Quit Slack button, and a footer counting what can go now">
 </picture>
 
 ### Activity that groups apps with their helpers
