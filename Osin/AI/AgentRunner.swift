@@ -117,7 +117,10 @@ final class AgentRunner {
 
     #if DEBUG
         func loadDemo() {
-            availability = [.claude: .ready(URL(fileURLWithPath: "/usr/local/bin/claude")), .codex: .notFound]
+            availability = [
+                .claude: .ready(URL(fileURLWithPath: "/usr/local/bin/claude")),
+                .codex: .ready(URL(fileURLWithPath: "/opt/homebrew/bin/codex"))
+            ]
             detected = true
         }
     #endif

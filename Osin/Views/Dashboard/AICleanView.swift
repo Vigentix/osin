@@ -10,6 +10,7 @@ struct AICleanView: View {
     @AppStorage(Preferences.Key.aiEnabled) private var enabled = false
     @AppStorage(Preferences.Key.aiProvider) private var providerName = AgentRunner.Provider.claude.rawValue
     @State private var notes = ""
+    @State private var checking = false
 
     var body: some View {
         Group {
@@ -117,13 +118,10 @@ struct AICleanView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Anything to keep or focus on? (optional)").font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.text2)
-                        TextField(
-                            "For example: don't touch the weather-api project; I don't use Docker any more",
-                            text: $notes,
-                            axis: .vertical
+                        NotesField(
+                            placeholder: "For example: don't touch the weather-api project; I don't use Docker any more",
+                            text: $notes
                         )
-                        .lineLimit(2 ... 5)
-                        .textFieldStyle(.roundedBorder)
                     }
                     HStack(spacing: 12) {
                         Button("Start with \(provider.title)") { runner.start(provider, notes: notes) }
@@ -173,9 +171,25 @@ struct AICleanView: View {
             HStack {
                 Text("Your AI").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
                 Spacer()
-                Button("Check Again") { Task { await runner.detect() } }
-                    .buttonStyle(.link)
-                    .font(.system(size: 12))
+                Button {
+                    checking = true
+                    Task {
+                        await runner.detect()
+                        checking = false
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        if checking {
+                            ProgressView().controlSize(.mini)
+                        } else {
+                            Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
+                        }
+                        Text("Check Again")
+                    }
+                }
+                .buttonStyle(GhostButtonStyle())
+                .disabled(checking)
+                .padding(.trailing, -8) // the ghost button's own inset; line it up with the card
             }
             VStack(spacing: 0) {
                 ForEach(AgentRunner.Provider.allCases) { option in
@@ -191,41 +205,11 @@ struct AICleanView: View {
     }
 
     private func providerRow(_ option: AgentRunner.Provider) -> some View {
-        let availability = runner.availability[option] ?? .notFound
-        let ready = runner.installed[option] != nil
-        let selected = ready && option == provider
-        return Button {
-            providerName = option.rawValue
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? Theme.accent : Theme.text3)
-                    .frame(width: 20)
-                    .padding(.top, 1)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: option.title).fontWeight(.semibold).foregroundStyle(ready ? Theme.text : Theme.text3)
-                    Group {
-                        switch availability {
-                        case .ready:
-                            Text("Ready. Uses the account you signed in with in Terminal.")
-                        case .outdated:
-                            Text("Too old to be limited to Osin's tools. Update it, then check again.")
-                        case .notFound:
-                            Text("Not found. Install it and sign in from Terminal (\(option.rawValue)), then check again.")
-                        }
-                    }
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!ready)
+        ProviderRow(
+            option: option,
+            availability: runner.availability[option] ?? .notFound,
+            selected: runner.installed[option] != nil && option == provider
+        ) { providerName = option.rawValue }
     }
 
     // MARK: Running
@@ -404,5 +388,99 @@ private struct AIProposalReview: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .opacity(included ? 1 : 0.55)
+    }
+}
+
+/// One CLI in "Your AI": selectable when ready, with what Osin found.
+private struct ProviderRow: View {
+    let option: AgentRunner.Provider
+    let availability: AgentRunner.Availability
+    let selected: Bool
+    let select: () -> Void
+    @State private var hovering = false
+
+    private var ready: Bool {
+        if case .ready = availability {
+            return true
+        }
+        return false
+    }
+
+    var body: some View {
+        Button(action: select) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(selected ? Theme.accent : Theme.text3)
+                    .frame(width: 20)
+                    .padding(.top, 1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: option.title).fontWeight(.semibold).foregroundStyle(ready ? Theme.text : Theme.text3)
+                    Group {
+                        switch availability {
+                        case .ready:
+                            Text("Ready. Uses the account you signed in with in Terminal.")
+                        case .outdated:
+                            Text("Too old to be limited to Osin's tools. Update it, then check again.")
+                        case .notFound:
+                            Text("Not found. Install it and sign in from Terminal (\(option.rawValue)), then check again.")
+                        }
+                    }
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(hovering && ready && !selected ? Theme.hover : .clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowButtonStyle())
+        .disabled(!ready)
+        .onHover { inside in
+            withAnimation(HoverMotion.animation(entering: inside)) { hovering = inside }
+        }
+    }
+}
+
+/// A multi-line field in Osin's style: surface fill, quiet border, accent outline while typing.
+private struct NotesField: View {
+    let placeholder: LocalizedStringKey
+    @Binding var text: String
+    @FocusState private var focused: Bool
+    @State private var hovering = false
+
+    var body: some View {
+        TextField("", text: $text, axis: .vertical)
+            .textFieldStyle(.plain)
+            .font(.system(size: 13))
+            .lineLimit(3 ... 6)
+            .focused($focused)
+            .overlay(alignment: .topLeading) {
+                if text.isEmpty {
+                    Text(placeholder)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.text3)
+                        .allowsHitTesting(false)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(
+                        focused ? Theme.accent.opacity(0.7) : (hovering ? Theme.borderHover : Theme.border),
+                        lineWidth: focused ? 1.5 : 1
+                    )
+            )
+            .focusEffectDisabled()
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+            .onHover { inside in
+                withAnimation(HoverMotion.animation(entering: inside)) { hovering = inside }
+            }
+            .animation(.easeOut(duration: 0.15), value: focused)
     }
 }
