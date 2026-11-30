@@ -460,6 +460,16 @@
         }
       }
     },
+    "%lld items to the Trash · %lld waiting for an app to close": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục vào Thùng rác · %lld mục chờ app đóng"
+          }
+        }
+      }
+    },
     "%lld items were skipped": {
       "localizations": {
         "vi": {
@@ -6909,6 +6919,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "NÊN XEM QUA"
+          }
+        }
+      }
+    },
+    "Waits until %@ is closed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chờ tới khi %@ đóng"
           }
         }
       }

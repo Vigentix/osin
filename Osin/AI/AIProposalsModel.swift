@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import OsinCore
@@ -19,6 +20,7 @@ final class AIProposalsModel {
     @ObservationIgnored var trasher: (([ScanItem]) async -> CleanupOutcome)?
     @ObservationIgnored private let store = ProposalStore.defaultFolder().map(ProposalStore.init(folder:))
     @ObservationIgnored private var observer: NSObjectProtocol?
+    @ObservationIgnored private var appObservers: [NSObjectProtocol] = []
     /// A proposal that arrived while items were being moved; shown once that is done.
     @ObservationIgnored private var pending: CleanupProposal?
 
@@ -26,8 +28,18 @@ final class AIProposalsModel {
         proposal?.items.filter { !excluded.contains($0.id) } ?? []
     }
 
+    /// Chosen items that can go now: none of them waits for an open app.
+    var movableItems: [CleanupProposal.Item] {
+        selectedItems.filter { blockedBy[$0.path] == nil }
+    }
+
+    /// Chosen items that wait for their app to be quit.
+    var waitingCount: Int {
+        selectedItems.count - movableItems.count
+    }
+
     var selectedBytes: UInt64 {
-        selectedItems.reduce(0) { $0 + $1.bytes }
+        movableItems.reduce(0) { $0 + $1.bytes }
     }
 
     /// Items by category, largest group first.
@@ -41,6 +53,16 @@ final class AIProposalsModel {
     /// Listens for proposals written by the MCP server (also from the user's own Claude Code or Codex).
     func startListening(onExternal: @escaping @MainActor (CleanupProposal) -> Void) {
         loadLatest()
+        // An app opening or quitting changes which items wait for it.
+        let center = NSWorkspace.shared.notificationCenter
+        appObservers = [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification].map { name in
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.proposal?.items.isEmpty == false else { return }
+                    self.refreshBlocked()
+                }
+            }
+        }
         observer = DistributedNotificationCenter.default().addObserver(
             forName: ProposalStore.changedNotification, object: nil, queue: .main
         ) { [weak self] note in
@@ -99,6 +121,14 @@ final class AIProposalsModel {
         }
     #endif
 
+    /// Asks an app that holds chosen items to quit (it may ask to save first).
+    func quit(app displayName: String) {
+        let bundleName = displayName + ".app"
+        for app in NSWorkspace.shared.runningApplications where app.bundleURL?.lastPathComponent == bundleName {
+            app.terminate()
+        }
+    }
+
     func toggle(_ id: String) {
         guard !isTrashing else { return }
         if excluded.contains(id) {
@@ -112,7 +142,7 @@ final class AIProposalsModel {
     /// stays in the proposal so it can be tried again.
     func moveSelectedToTrash() async {
         guard let proposal, let trasher, !isTrashing else { return }
-        let chosen = selectedItems
+        let chosen = movableItems
         let items = chosen.map { item in
             ScanItem(url: URL(fileURLWithPath: item.path), bytes: item.bytes, modified: nil, identity: item.identity)
         }
@@ -121,7 +151,13 @@ final class AIProposalsModel {
         let outcome = await trasher(items)
         isTrashing = false
         let moved = Set(outcome.trashed.map(\.originalURL.standardizedFileURL.path))
-        failures = outcome.failures
+        // Items waiting for an open app say so on their own row.
+        failures = outcome.failures.filter { failure in
+            if case .appRunning = failure.kind {
+                return false
+            }
+            return true
+        }
         movedBytes = (movedBytes ?? 0) + chosen.filter { moved.contains($0.path) }.reduce(0) { $0 + $1.bytes }
         var remaining = proposal
         remaining.items.removeAll { moved.contains($0.path) }

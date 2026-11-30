@@ -317,8 +317,17 @@ private struct AIProposalReview: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Format.storage(proposals.selectedBytes)).font(.system(size: 22, weight: .bold)).monospacedDigit()
-                    Text("\(proposals.selectedItems.count) items to the Trash (restorable)").font(.system(size: 12))
-                        .foregroundStyle(Theme.text2)
+                    Group {
+                        if proposals.waitingCount > 0 {
+                            Text(
+                                "\(proposals.movableItems.count) items to the Trash · \(proposals.waitingCount) waiting for an app to close"
+                            )
+                        } else {
+                            Text("\(proposals.selectedItems.count) items to the Trash (restorable)")
+                        }
+                    }
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.text2)
                 }
                 Spacer()
                 Button(proposal.items.isEmpty ? "Done" : "Discard") {
@@ -330,7 +339,7 @@ private struct AIProposalReview: View {
                 if !proposal.items.isEmpty {
                     Button("Move to Trash") { Task { await proposals.moveSelectedToTrash() } }
                         .buttonStyle(PrimaryButtonStyle(large: true))
-                        .disabled(proposals.selectedItems.isEmpty || proposals.isTrashing)
+                        .disabled(proposals.movableItems.isEmpty || proposals.isTrashing)
                 }
             }
             .padding(.horizontal, 24)
@@ -367,7 +376,11 @@ private struct AIProposalReview: View {
                 }
                 Text(item.reason).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                 if let app = proposals.blockedBy[item.path] {
-                    Label("Quit \(app) first, or it stays", systemImage: "lock").font(.system(size: 11)).foregroundStyle(Theme.fairText)
+                    HStack(spacing: 10) {
+                        Label("Waits until \(app) is closed", systemImage: "lock").font(.system(size: 11)).foregroundStyle(Theme.fairText)
+                        Button("Quit \(app)") { proposals.quit(app: app) }
+                            .buttonStyle(SecondaryButtonStyle())
+                    }
                 }
                 Text(item.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
                     .font(.system(size: 11, design: .monospaced))
