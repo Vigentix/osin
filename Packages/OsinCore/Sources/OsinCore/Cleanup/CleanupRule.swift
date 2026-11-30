@@ -132,6 +132,10 @@ public struct CleanupRule: Codable, Sendable, Identifiable, Equatable {
         case unusedToolchains
         /// Items the user picked one by one (Space Lens): system folders and folders to keep are refused.
         case userSelected
+        /// Library entries named after the bundle ID of an app that is no longer installed.
+        case uninstalledApps
+        /// What an app being uninstalled left in `~/Library` (found by bundle ID or name, chosen by the user).
+        case appLeftovers
     }
 
     public let id: String

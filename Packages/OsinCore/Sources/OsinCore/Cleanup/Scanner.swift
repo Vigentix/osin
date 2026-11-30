@@ -135,6 +135,8 @@ public struct Scanner: Sendable {
             let cutoff = rule.minAgeDays.map { Date().addingTimeInterval(-Double($0) * 86400) }
             let coldCutoff = rule.find?.coldDays.map { Date().addingTimeInterval(-Double($0) * 86400) }
             let kept = rule.special == .unusedToolchains ? ToolchainUsage.keptPaths(home: home, projectRoots: allProjectRoots) : []
+            let installed = rule.special == .uninstalledApps ? AppInventory.installedBundleIDs(home: home) : []
+            var orphans: [String: Bool] = [:]
             var items: [ScanItem] = []
             for candidate in collector.candidates {
                 try Task.checkCancellation()
@@ -151,6 +153,11 @@ public struct Scanner: Sendable {
                     continue
                 }
                 if let cutoff, let modified = candidate.modified, modified > cutoff {
+                    continue
+                }
+                // Only entries named after an app that is no longer on this Mac (after the cheap date check;
+                // one Launch Services answer per ID).
+                if rule.special == .uninstalledApps, !Self.isOrphanEntry(name, installed: installed, memo: &orphans) {
                     continue
                 }
                 // Identity before measuring, checked again after: the numbers must belong to this item.
@@ -182,6 +189,17 @@ public struct Scanner: Sendable {
             progress(ScanProgress(ruleID: rule.id, index: index, count: rules.count, completed: result))
         }
         return results
+    }
+
+    /// A Library entry named after an app that no installed app owns (memoized per scan).
+    static func isOrphanEntry(_ name: String, installed: Set<String>, memo: inout [String: Bool]) -> Bool {
+        guard let id = AppLeftovers.bundleID(fromEntry: name) else { return false }
+        if let known = memo[id] {
+            return known
+        }
+        let orphaned = AppLeftovers.isOrphaned(id, installed: installed)
+        memo[id] = orphaned
+        return orphaned
     }
 
     // MARK: - Matching

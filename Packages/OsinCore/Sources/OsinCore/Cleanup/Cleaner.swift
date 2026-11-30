@@ -67,6 +67,12 @@ public struct CleanupFailure: Sendable, Identifiable {
         case notTheTrashedItem
         /// The app that owns the item is running (its display name); close it and clean again.
         case appRunning(String)
+        /// A leftover's app was installed again since the scan.
+        case appInstalled
+        /// macOS refused to move an app: Osin needs App Management permission (Privacy & Security).
+        case appManagementNeeded
+        /// Not an app in an app folder, or Apple's own, or Osin.
+        case notAnApp
         /// An error from the system, with its message.
         case system(String)
     }
@@ -93,6 +99,9 @@ public struct CleanupFailure: Sendable, Identifiable {
         case .originalExists: "Something already exists at the original location."
         case .notTheTrashedItem: "The item in the Trash is not the one Osin moved there."
         case let .appRunning(app): "\(app) is running."
+        case .appInstalled: "The app it belongs to is installed again."
+        case .appManagementNeeded: "macOS needs App Management permission to remove apps."
+        case .notAnApp: "Item is not an app Osin can uninstall."
         case let .system(message): message
         }
     }
@@ -132,15 +141,19 @@ public actor Cleaner {
     private let log: CleanupLog
     private let runningApps: @Sendable () -> Set<String>
     private let projectRoots: @Sendable () -> [URL]
+    /// The root of `/Applications` and `/Library` (a fixture folder in tests).
+    private let system: URL
 
     public init(
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
         trash: TrashMover = SystemTrash(),
         log: CleanupLog,
         runningApps: @escaping @Sendable () -> Set<String> = AppActivity.runningAppNames,
-        projectRoots: @escaping @Sendable () -> [URL] = { [] }
+        projectRoots: @escaping @Sendable () -> [URL] = { [] },
+        system: URL = URL(fileURLWithPath: "/")
     ) {
         self.projectRoots = projectRoots
+        self.system = system.standardizedFileURL
         let resolved = home.resolvingSymlinksInPath().standardizedFileURL
         self.home = resolved
         protected = ProtectedPaths(home: resolved)
@@ -165,7 +178,9 @@ public actor Cleaner {
             // Toolchain usage is worked out again: a default or pin may have changed since the scan.
             let inUse = rule.special == .unusedToolchains
                 ? ToolchainUsage.keptPaths(home: home, projectRoots: ProjectRoots.all(home: home, extra: projectRoots())) : []
-            let context = Context(rule: rule, cutoff: cutoff, coldCutoff: coldCutoff, inUse: inUse, apps: apps)
+            // Apps installed now: a leftover whose app came back is kept.
+            let installed = rule.special == .uninstalledApps ? AppInventory.installedBundleIDs(home: home, system: system) : []
+            let context = Context(rule: rule, cutoff: cutoff, coldCutoff: coldCutoff, inUse: inUse, apps: apps, installed: installed)
             for item in selection.items {
                 switch verdict(item, context) {
                 case .ok: break
@@ -212,6 +227,83 @@ public actor Cleaner {
         return outcome
     }
 
+    /// The rule recorded for uninstalled app bundles; restoring them goes back to the app folders.
+    public static let uninstallRuleID = "apps.uninstall"
+
+    /// Why `app` may not be uninstalled now, or nil: still the listed bundle (ID and file identity), in
+    /// an app folder, reached without links, not Apple's or Osin, and not running.
+    public func appProblem(_ app: InstalledApp) -> CleanupFailure.Kind? {
+        // Nothing moves unless History can record it.
+        guard log.isWritable() else { return .logUnavailable }
+        let url = app.url.standardizedFileURL
+        // The slow check first, so the path checks run right before the move.
+        if runningApps().contains(url.lastPathComponent) {
+            return .appRunning(url.deletingPathExtension().lastPathComponent)
+        }
+        return appPathProblem(app)
+    }
+
+    private func appPathProblem(_ app: InstalledApp) -> CleanupFailure.Kind? {
+        let url = app.url.standardizedFileURL
+        var info = stat()
+        guard lstat(url.path, &info) == 0 else { return .changedSinceScan }
+        guard info.st_mode & S_IFMT == S_IFDIR else { return .symbolicLink }
+        let bundleID = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist"))?["CFBundleIdentifier"] as? String
+        guard bundleID == app.bundleID, AppFolders.isUninstallable(url, bundleID: bundleID, home: home, system: system),
+              Self.hasNoLinks(url.deletingLastPathComponent())
+        else { return .notAnApp }
+        guard let identity = app.identity, FileIdentity(path: url.path) == identity else { return .changedSinceScan }
+        return nil
+    }
+
+    /// Every folder from `/` down to `url` is a real folder (not a link). macOS's own `/var`, `/tmp` and
+    /// `/etc` links into `/private` are allowed (root-owned; URLs drop the `/private` part).
+    static func hasNoLinks(_ url: URL) -> Bool {
+        var current = URL(fileURLWithPath: "/")
+        for (index, component) in url.standardizedFileURL.pathComponents.dropFirst().enumerated() {
+            current.appendPathComponent(component)
+            if index == 0, ["var", "tmp", "etc"].contains(component),
+               (try? FileManager.default.destinationOfSymbolicLink(atPath: current.path)) == "private/\(component)"
+            {
+                continue
+            }
+            var info = stat()
+            guard lstat(current.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return false }
+        }
+        return true
+    }
+
+    /// Moves an app bundle to the Trash after `appProblem`, with the path checks repeated just before.
+    public func trashApp(_ app: InstalledApp) -> Result<TrashedItem, CleanupFailure> {
+        let url = app.url.standardizedFileURL
+        guard log.isWritable() else { return .failure(CleanupFailure(url: url, kind: .logUnavailable)) }
+        if let problem = appProblem(app) ?? appPathProblem(app) {
+            return .failure(CleanupFailure(url: url, kind: problem))
+        }
+        do {
+            let destination = try trash.moveToTrash(url)
+            return .success(recordTrashedApp(app, at: destination))
+        } catch let error as CocoaError where error.code == .fileWriteNoPermission {
+            return .failure(CleanupFailure(url: url, kind: .appManagementNeeded))
+        } catch {
+            return .failure(CleanupFailure(url: url, kind: .system(error.localizedDescription)))
+        }
+    }
+
+    /// Logs an app that went to the Trash (also when Finder moved it), so History can put it back.
+    @discardableResult
+    public func recordTrashedApp(_ app: InstalledApp, at destination: URL) -> TrashedItem {
+        let trashed = TrashedItem(
+            originalURL: app.url.standardizedFileURL, trashURL: destination, bytes: app.bytes, ruleID: Self.uninstallRuleID,
+            identity: FileIdentity(path: destination.path)
+        )
+        try? log.append(.init(
+            ruleID: Self.uninstallRuleID, action: "trash", path: trashed.originalURL.path, bytes: app.bytes,
+            trashPath: destination.path, identity: trashed.identity
+        ))
+        return trashed
+    }
+
     /// Moves trashed items back. Never overwrites something that now exists at the original path, and
     /// only moves the exact item Osin trashed: the Trash reuses names once earlier items are gone.
     public func undo(_ items: [TrashedItem]) -> [CleanupFailure] {
@@ -221,7 +313,7 @@ public actor Cleaner {
                 failures.append(CleanupFailure(url: item.originalURL, kind: .notTheTrashedItem))
                 continue
             }
-            if let problem = destinationProblem(item.originalURL) {
+            if let problem = destinationProblem(item.originalURL, ruleID: item.ruleID) {
                 failures.append(CleanupFailure(url: item.originalURL, kind: problem))
                 continue
             }
@@ -291,12 +383,25 @@ public actor Cleaner {
 
     /// Where a restore would write must be inside home, outside protected locations, and reached
     /// without links: a parent swapped for a symlink would redirect the restore elsewhere.
-    private func destinationProblem(_ url: URL) -> CleanupFailure.Kind? {
+    private func destinationProblem(_ url: URL, ruleID: String) -> CleanupFailure.Kind? {
         let path = url.standardizedFileURL.path
-        guard path.hasPrefix(home.path + "/") else { return .outsideHome }
-        guard !protected.denies(URL(fileURLWithPath: path)) else { return .protectedLocation }
-        var current = home
-        for component in path.dropFirst(home.path.count + 1).split(separator: "/").dropLast() {
+        var root = home
+        // An uninstalled app goes back to its app folder (`/Applications` is outside home).
+        if ruleID == Self.uninstallRuleID {
+            guard url.pathExtension == "app",
+                  let appRoot = AppFolders.roots(home: home, system: system)
+                      .first(where: { path.hasPrefix($0.standardizedFileURL.path + "/") }),
+                  (1 ... 2).contains(path.dropFirst(appRoot.standardizedFileURL.path.count + 1).split(separator: "/").count)
+            else { return .notAnApp }
+            // The app folder itself and everything above it must be real folders, not links elsewhere.
+            guard Self.hasNoLinks(appRoot) else { return .throughSymbolicLink }
+            root = appRoot.standardizedFileURL
+        } else {
+            guard path.hasPrefix(home.path + "/") else { return .outsideHome }
+            guard !protected.denies(URL(fileURLWithPath: path)) else { return .protectedLocation }
+        }
+        var current = root
+        for component in path.dropFirst(root.path.count + 1).split(separator: "/").dropLast() {
             current.appendPathComponent(String(component))
             var info = stat()
             guard lstat(current.path, &info) == 0 else { break } // missing parents are created as real folders
@@ -320,6 +425,7 @@ public actor Cleaner {
         let coldCutoff: Date?
         let inUse: Set<String>
         let apps: RunningApps
+        let installed: Set<String>
     }
 
     /// Every check an item must pass, cheapest first and the path checks last of all, just before removal.
@@ -330,7 +436,9 @@ public actor Cleaner {
         }
         let first = check(item, cutoff: context.cutoff)
         guard case .ok = first else { return first }
-        if let kind = ruleRefusal(item, rule: rule, inUse: context.inUse, coldCutoff: context.coldCutoff) {
+        if let kind = appRefusal(item, rule: rule, installed: context.installed)
+            ?? ruleRefusal(item, rule: rule, inUse: context.inUse, coldCutoff: context.coldCutoff)
+        {
             return .refused(kind)
         }
         // The checks above can take minutes: the app still closed, and the path checks again.
@@ -344,6 +452,25 @@ public actor Cleaner {
             return .refused(.appRunning(app.displayName))
         }
         return check(item, cutoff: nil)
+    }
+
+    /// App leftovers: still an orphan, or (when uninstalling) still an entry of a Library folder.
+    private func appRefusal(_ item: ScanItem, rule: CleanupRule, installed: Set<String>) -> CleanupFailure.Kind? {
+        switch rule.special {
+        case .uninstalledApps:
+            guard let id = AppLeftovers.bundleID(fromEntry: item.url.lastPathComponent) else { return .changedSinceScan }
+            return AppLeftovers.isOrphaned(id, installed: installed) ? nil : .appInstalled
+        case .appLeftovers:
+            // `~/Library/<folder>/<entry>` or deeper: never a Library folder itself.
+            let library = home.appendingPathComponent("Library").path
+            let path = item.url.standardizedFileURL.path
+            guard path.hasPrefix(library + "/"), path.dropFirst(library.count + 1).split(separator: "/").count >= 2 else {
+                return .protectedLocation
+            }
+            return nil
+        default:
+            return nil
+        }
     }
 
     /// Rule-specific reasons to keep an item, checked at the moment of cleaning.
@@ -409,3 +536,6 @@ private struct RunningApps {
         read().contains(app)
     }
 }
+
+/// So `trashApp` can return `Result<TrashedItem, CleanupFailure>`.
+extension CleanupFailure: Error {}

@@ -379,6 +379,24 @@
     "minAgeDays": 90
   },
   {
+    "id": "apps.leftovers",
+    "name": "Leftovers of removed apps",
+    "detail": "Settings, saved state, web data and logs of apps that are no longer on this Mac, untouched for 30 days. Matched by the app's bundle ID only.",
+    "tier": "review",
+    "action": "trash",
+    "regenerable": false,
+    "paths": [
+      "~/Library/Preferences/*.plist",
+      "~/Library/Saved Application State/*.savedState",
+      "~/Library/HTTPStorages/*",
+      "~/Library/WebKit/*",
+      "~/Library/Caches/*",
+      "~/Library/Logs/*"
+    ],
+    "minAgeDays": 30,
+    "special": "uninstalledApps"
+  },
+  {
     "id": "downloads.installers",
     "name": "Installers",
     "detail": "Disk images and installer packages in Downloads.",

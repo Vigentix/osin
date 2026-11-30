@@ -81,8 +81,8 @@ enum CLILocator {
         }
     }
 
-    /// Output of a short command, or `nil` (it is stopped after 20 s).
-    nonisolated static func run(_ executable: URL, _ arguments: [String], path: String?) async -> String? {
+    /// Output of a short command, or `nil` (it is stopped after `timeout` seconds).
+    nonisolated static func run(_ executable: URL, _ arguments: [String], path: String?, timeout: Double = 20) async -> String? {
         await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
             let process = Process()
             process.executableURL = executable
@@ -102,7 +102,7 @@ enum CLILocator {
                 continuation.resume(returning: nil)
                 return
             }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 20) { @Sendable in
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { @Sendable in
                 // Also its children: one holding the pipe open would keep the read below waiting.
                 if process.isRunning {
                     ProcessTree.signal(ProcessTree.collect(process.processIdentifier), SIGKILL)
@@ -180,7 +180,7 @@ enum AgentPrompt {
 
     static let rules = """
     You are helping the user free disk space on their Mac through Osin. You can only use Osin's tools \
-    (get_overview, list_folder, describe_folder, smart_scan, docker_usage, propose_cleanup). They show sizes \
+    (get_overview, list_folder, describe_folder, smart_scan, docker_usage, app_leftovers, propose_cleanup). They show sizes \
     and what Osin knows about folders, never file contents, and they cannot remove anything.
     Rules:
     - Propose only things that are safe to lose or that the user can easily get back: caches, build output, \
@@ -188,7 +188,7 @@ enum AgentPrompt {
     downloads you can identify by name. When unsure, leave it out.
     - Never propose the user's own documents, photos, music, messages, source code, keys, settings or \
     app data you cannot identify. Osin refuses protected places anyway.
-    - Docker is cleaned from Osin's Smart Scan; mention it in the summary instead of proposing its files.
+    - Docker and leftovers of removed apps are cleaned from Osin's Smart Scan; mention them in the summary instead of proposing their files.
     - Prefer folders Osin marks "safe"; explain "review" ones clearly.
     - Finish by calling propose_cleanup once (or a few times for many items) with a clear reason per item \
     and a short summary. Then reply with one short paragraph.
@@ -300,6 +300,7 @@ enum AgentStream {
         case "describe_folder": return String(localized: "Checking \(path)")
         case "smart_scan": return String(localized: "Running Smart Scan")
         case "docker_usage": return String(localized: "Checking Docker")
+        case "app_leftovers": return String(localized: "Looking for leftovers of removed apps")
         case "propose_cleanup": return String(localized: "Writing the proposal")
         default: return name
         }

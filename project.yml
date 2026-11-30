@@ -52,6 +52,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Osin
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Vigentix. GPL-3.0."
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Osin asks Finder to move an app to the Trash when macOS does not let Osin do it."
         CODE_SIGN_ENTITLEMENTS: Osin/Osin.entitlements
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"

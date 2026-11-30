@@ -161,6 +161,23 @@ You can also add Osin's tools to your own sessions (Settings › AI › Add Osin
   <img src="docs/images/ai-review-light.png" alt="Clean with AI: Claude Code's proposal of 9.4 GB grouped into browser, developer caches, app caches and old projects, each item with a reason, Slack's cache waiting until Slack is closed with a Quit Slack button, and a footer counting what can go now">
 </picture>
 
+### Apps: uninstall with what they left behind
+
+The Apps page lists the apps in Applications by size, with when each was last opened, and a filter for the ones you have not used in 90 days. Pick one, or drop an app on the page, to see what it left in your Library folder: settings, caches, saved windows, web data, logs and login items, found by the app's bundle ID only (folders that merely share its name are shown unticked). Uninstall moves the app and the items you keep ticked to the Trash, restorable from History.
+
+- Apple's apps are not listed, and an app that is open must be quit first (Osin offers the Quit button).
+- App containers are looked at only with Full Disk Access or when you ask, since macOS guards them.
+- Items in `/Library` (for all users) are listed so you know about them; removing them needs an administrator, so Osin leaves them to you.
+- Apps installed with Homebrew come with the `brew uninstall --zap --cask` command to copy.
+- If macOS stops Osin from moving an app, Osin points you to Privacy & Security › App Management, or lets Finder move it.
+
+Smart Scan also gained a review group for the settings, saved state and web data of apps that are no longer on your Mac.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/apps-dark.png">
+  <img src="docs/images/apps-light.png" alt="Apps: installed apps by size with when each was last used; Blender selected, with its cache, saved windows and settings ticked, its app data matched by name left unticked, and an Uninstall button">
+</picture>
+
 ### Activity that groups apps with their helpers
 
 Browser tabs, language servers and build services are counted with the app they belong to, so the numbers match what you can actually quit. Sort by memory or CPU, inspect the largest processes of an app, and quit it from the same place. System processes are listed but never offered for quitting.
@@ -186,7 +203,7 @@ CPU per core, memory pressure with its breakdown, disk throughput, network and b
 Osin removes files on your Mac, so these rules are enforced in code and covered by tests that run against throwaway folders:
 
 1. **Only regenerable caches are deleted.** Everything else goes to the Trash and can be restored from the result screen or from History.
-2. **Nothing outside the [rules](Packages/OsinCore/Sources/OsinCore/Rules/rules.json) is touched.** Rules are data (paths and patterns, never commands) and are limited to your home folder.
+2. **Nothing outside the [rules](Packages/OsinCore/Sources/OsinCore/Rules/rules.json) is touched.** Rules are data (paths and patterns, never commands) and are limited to your home folder. The one exception is an app you uninstall yourself from the Apps page: it moves from Applications to the Trash, and Apple's apps are never offered.
 3. **Protected locations are never cleaned:** Documents, Desktop, Pictures, Movies, Music, Mail, iCloud Drive, Messages, Keychains, Safari data, `.ssh`, system folders, and any folder that contains them.
 4. **Symlinks are never followed**, and every item is checked again right before it is removed.
 5. **Unavailable simulators, Empty Trash and Docker images or volumes cannot be undone.** They are never preselected, and Osin warns you before running them.

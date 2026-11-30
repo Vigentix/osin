@@ -80,6 +80,12 @@ public final class AITools: @unchecked Sendable {
             ),
             tool("docker_usage", "Docker build cache, untagged images and unused volumes on this Mac's Docker, if it runs.", [:]),
             tool(
+                "app_leftovers",
+                "Settings, saved state, web data and logs left by apps that are no longer installed (matched by bundle ID, "
+                    + "untouched for 30 days). They are cleaned from Osin's Smart Scan, not through propose_cleanup.",
+                [:]
+            ),
+            tool(
                 "propose_cleanup",
                 "Propose files or folders for the user to move to the Trash, each with a short reason. Nothing is removed: the user reviews "
                     + "the list in Osin. Paths Osin considers unsafe are rejected with the reason; call again to add more.",
@@ -127,6 +133,7 @@ public final class AITools: @unchecked Sendable {
         case "describe_folder": try describe(arguments["path"] as? String)
         case "smart_scan": smartScan()
         case "docker_usage": docker()
+        case "app_leftovers": appLeftovers()
         case "propose_cleanup": try propose(summary: arguments["summary"] as? String, items: arguments["items"] as? [[String: Any]])
         default: throw AIToolError("Unknown tool \(name).")
         }
@@ -457,5 +464,24 @@ public final class AITools: @unchecked Sendable {
         }
         done.wait()
         return box.value
+    }
+}
+
+extension AITools {
+    private func appLeftovers() -> [String: Any] {
+        guard let rule = try? CleanupRule.bundled().first(where: { $0.id == "apps.leftovers" }) else { return ["items": []] }
+        let scanner = Scanner(home: home)
+        let items = Self.blocking { try? await scanner.scan([rule]).first?.items } ?? []
+        var byApp: [String: UInt64] = [:]
+        for item in items {
+            if let id = AppLeftovers.bundleID(fromEntry: item.url.lastPathComponent) {
+                byApp[id, default: 0] += item.bytes
+            }
+        }
+        return [
+            "total": Self.size(items.reduce(0) { $0 + $1.bytes }),
+            "apps": byApp.sorted { $0.value > $1.value }.prefix(40).map { ["bundle_id": $0.key, "size": Self.size($0.value)] },
+            "note": "Cleaned from Osin's Smart Scan (group \"Leftovers of removed apps\"), not through propose_cleanup. Mention it in the summary."
+        ]
     }
 }

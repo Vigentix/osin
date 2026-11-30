@@ -41,7 +41,7 @@ Each milestone ends with a working, demoable build.
 - [x] Undo (restore) for current session
 - [x] Append-only history log + History screen
 - [x] Built-in actions (unavailable simulators, Empty Trash) in Review tier with warnings
-- [ ] Docker prune built-in (deferred: needs reliable size parsing)
+- [x] Docker prune built-in (0.5: build cache, untagged images, unused volumes through `docker` itself)
 - [x] Memory suggestions ("Quit X to free ≈ Y GB")
 - [x] Advanced: `purge` via admin auth (opt-in) — moved to M5 Settings
 - [x] Result screen: "Freed X GB" vs "Y GB in Trash" + Empty Trash (irreversible warning)
@@ -64,7 +64,7 @@ Each milestone ends with a working, demoable build.
 - [x] README with safety guarantees and rule contribution guide
 - [ ] Apple Developer ID + notarization (needs the $99/year account; workflow is ready; first-launch steps documented meanwhile)
 - [x] Sparkle EdDSA keys + GitHub secrets (0.1.2; update from 0.1.2 to a newer build verified end to end)
-- [ ] README screenshots (`make snapshots` renders them)
+- [x] README screenshots (`make screenshots` renders them with demo data)
 - [x] Final product name: Osin (kept)
 - [x] Tag and publish v0.1.0
 - [x] v0.1.1: safety and reliability fixes from three review rounds
@@ -112,9 +112,10 @@ Each milestone ends with a working, demoable build.
 - [x] The AI proposes, the user approves in Osin; everything goes to the Trash and History
 - [x] Live progress, notes for the AI, "Add Osin to Claude Code / Codex"; off by default with a clear privacy notice
 
-## v0.7 — Clean uninstall (Developer ID recommended first)
-- [ ] Apps page: drag in or pick from a list (size, last seen); app + `~/Library` leftovers to the Trash via Finder; `/Library` leftovers listed
-- [ ] Smart Scan review group: leftovers of apps no longer installed (conservative matching)
+## v0.7 — Clean uninstall
+- [x] Apps page: pick from a list or drop an app (size, last used, App Store / Homebrew); app + `~/Library` leftovers by exact bundle ID or name to the Trash; containers with Full Disk Access or on request; `/Library` leftovers listed; App Management guidance with a Finder fallback
+- [x] Smart Scan review group: leftovers of apps no longer installed (bundle ID not installed nor known to Launch Services, untouched 30 days)
+- [x] Clean with AI: `app_leftovers` tool (read only)
 
 ## v0.8 — Startup and tidying
 - [ ] Startup: user LaunchAgents (disable/enable), system agents and daemons (view; admin prompt to disable), approximate Login Items + System Settings link

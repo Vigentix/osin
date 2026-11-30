@@ -45,7 +45,15 @@ struct MCPProtocolTests {
         let server = MCPServer(tools: AITools(home: fixture.home, proposals: ProposalStore(folder: fixture.root)))
         let result = object(server.handle(request(2, "tools/list")))["result"] as? [String: Any]
         let names = Set(((result?["tools"] as? [[String: Any]]) ?? []).compactMap { $0["name"] as? String })
-        #expect(names == ["get_overview", "list_folder", "describe_folder", "smart_scan", "docker_usage", "propose_cleanup"])
+        #expect(names == [
+            "get_overview",
+            "list_folder",
+            "describe_folder",
+            "smart_scan",
+            "docker_usage",
+            "app_leftovers",
+            "propose_cleanup"
+        ])
     }
 
     @Test func unknownMethodsAndBadInputAreErrors() throws {

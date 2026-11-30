@@ -14,6 +14,16 @@
         }
       }
     },
+    "%@ and %lld items it left go to the Trash. You can restore them from History.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ và %lld mục nó để lại sẽ vào Thùng rác. Có thể khôi phục từ Lịch sử."
+          }
+        }
+      }
+    },
     "%@ can go safely.": {
       "localizations": {
         "vi": {
@@ -150,6 +160,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ đang mở. Hãy thoát app rồi dọn lại."
+          }
+        }
+      }
+    },
+    "%@ is open. Quit it before uninstalling.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đang mở. Hãy thoát trước khi gỡ."
           }
         }
       }
@@ -399,6 +419,16 @@
     },
     "%lld": {
       "shouldTranslate": false
+    },
+    "%lld apps · %@ · drop an app here to uninstall it": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld app · %@ · thả app vào đây để gỡ"
+          }
+        }
+      }
     },
     "%lld cores": {
       "localizations": {
@@ -786,6 +816,16 @@
         }
       }
     },
+    "All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả"
+          }
+        }
+      }
+    },
     "All good": {
       "localizations": {
         "vi": {
@@ -802,6 +842,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tất cả tiến trình trong Hoạt động"
+          }
+        }
+      }
+    },
+    "Allow Osin under Privacy & Security › App Management, or let Finder move it (Finder may ask for your password).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép Osin trong Quyền riêng tư & Bảo mật › Quản lý ứng dụng, hoặc để Finder chuyển nó (Finder có thể hỏi mật khẩu)."
           }
         }
       }
@@ -856,6 +906,26 @@
         }
       }
     },
+    "App Store": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store"
+          }
+        }
+      }
+    },
+    "App and %lld items it left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App và %lld mục nó để lại"
+          }
+        }
+      }
+    },
     "App archives older than 180 days. They contain debug symbols needed to read old crash reports.": {
       "localizations": {
         "vi": {
@@ -886,6 +956,56 @@
         }
       }
     },
+    "App container": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Container của app"
+          }
+        }
+      }
+    },
+    "App containers are not included yet. Looking at them may make macOS ask for permission once.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa gồm container của app. Xem chúng có thể khiến macOS hỏi quyền một lần."
+          }
+        }
+      }
+    },
+    "App data": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu app"
+          }
+        }
+      }
+    },
+    "App data for all users": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu app cho mọi người dùng"
+          }
+        }
+      }
+    },
+    "App leftovers": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần còn sót của app"
+          }
+        }
+      }
+    },
     "App memory": {
       "localizations": {
         "vi": {
@@ -902,6 +1022,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cài đặt app"
+          }
+        }
+      }
+    },
+    "Apple's apps are not listed: macOS keeps them. Last used comes from Spotlight.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không liệt kê app của Apple: macOS giữ chúng. Lần dùng cuối lấy từ Spotlight."
           }
         }
       }
@@ -982,6 +1112,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quay lại"
+          }
+        }
+      }
+    },
+    "Background service": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dịch vụ chạy nền"
           }
         }
       }
@@ -1252,6 +1392,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tải CPU"
+          }
+        }
+      }
+    },
+    "Cache": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm"
           }
         }
       }
@@ -1776,6 +1926,36 @@
         }
       }
     },
+    "Cookies": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chép"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép"
+          }
+        }
+      }
+    },
     "Could not add": {
       "localizations": {
         "vi": {
@@ -2116,6 +2296,16 @@
         }
       }
     },
+    "Dismiss": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng"
+          }
+        }
+      }
+    },
     "Docker Desktop": {
       "localizations": {
         "vi": {
@@ -2429,6 +2619,16 @@
         }
       }
     },
+    "Finder did not move the app.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder không chuyển được app."
+          }
+        }
+      }
+    },
     "Folder names and sizes are sent to Anthropic or OpenAI through your own Claude Code or Codex, and count toward your plan's usage. Osin never signs in or keeps a token.": {
       "localizations": {
         "vi": {
@@ -2465,6 +2665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phông chữ bạn đã cài."
+          }
+        }
+      }
+    },
+    "For all users (not removed)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho mọi người dùng (không xoá)"
           }
         }
       }
@@ -2692,6 +2902,16 @@
         }
       }
     },
+    "Goes to the Trash with the app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vào Thùng rác cùng app"
+          }
+        }
+      }
+    },
     "Good": {
       "localizations": {
         "vi": {
@@ -2882,6 +3102,16 @@
         }
       }
     },
+    "Helper tool": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công cụ hỗ trợ"
+          }
+        }
+      }
+    },
     "Helpers your apps start when you log in. Manage them in System Settings.": {
       "localizations": {
         "vi": {
@@ -2952,6 +3182,16 @@
         }
       }
     },
+    "Homebrew": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew"
+          }
+        }
+      }
+    },
     "Honest about memory": {
       "localizations": {
         "vi": {
@@ -2982,6 +3222,16 @@
         }
       }
     },
+    "Include Containers": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gồm cả container"
+          }
+        }
+      }
+    },
     "Includes items that can't be undone": {
       "localizations": {
         "vi": {
@@ -3008,6 +3258,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các extension đã cài. Bản cũ có thể còn sót sau khi cập nhật."
+          }
+        }
+      }
+    },
+    "Installed with Homebrew. Uninstalling here leaves Homebrew thinking it is still installed; this command removes it the Homebrew way:": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài bằng Homebrew. Gỡ ở đây thì Homebrew vẫn tưởng app còn cài; lệnh này gỡ theo cách của Homebrew:"
           }
         }
       }
@@ -3098,6 +3358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI chỉ thấy tên thư mục, dung lượng và những gì Osin biết về chúng. Không bao giờ thấy nội dung tệp hay tài liệu của bạn."
+          }
+        }
+      }
+    },
+    "Its settings and data were kept: another copy is installed at %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt và dữ liệu của app được giữ lại: còn một bản khác đang cài tại %@."
           }
         }
       }
@@ -3292,6 +3562,26 @@
         }
       }
     },
+    "Last used %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng lần cuối %@"
+          }
+        }
+      }
+    },
+    "Last used: unknown": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần dùng cuối: không rõ"
+          }
+        }
+      }
+    },
     "Last week on your Mac": {
       "localizations": {
         "vi": {
@@ -3308,6 +3598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các layer giữ lại từ những lần build image trước. Docker tạo lại khi cần; lần build tới có thể chậm hơn."
+          }
+        }
+      }
+    },
+    "Leftovers of removed apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần còn sót của app đã gỡ"
           }
         }
       }
@@ -3412,6 +3712,16 @@
         }
       }
     },
+    "Login item": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục đăng nhập"
+          }
+        }
+      }
+    },
     "Login items": {
       "localizations": {
         "vi": {
@@ -3448,6 +3758,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tìm Claude Code và Codex…"
+          }
+        }
+      }
+    },
+    "Looking for leftovers of removed apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tìm phần còn sót của app đã gỡ"
           }
         }
       }
@@ -3578,6 +3898,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang đo dung lượng…"
+          }
+        }
+      }
+    },
+    "Measuring your apps…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đo các app…"
           }
         }
       }
@@ -3802,6 +4132,16 @@
         }
       }
     },
+    "Moved %@ to the Trash. Restore it from History if you need it back.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chuyển %@ vào Thùng rác. Khôi phục từ Lịch sử nếu cần."
+          }
+        }
+      }
+    },
     "Moved to Trash": {
       "localizations": {
         "vi": {
@@ -3928,6 +4268,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lần tới: %@"
+          }
+        }
+      }
+    },
+    "No app has gone unused for 90 days.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có app nào bỏ không 90 ngày."
+          }
+        }
+      }
+    },
+    "No apps match.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có app nào khớp."
           }
         }
       }
@@ -4098,6 +4458,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không chọn sẵn."
+          }
+        }
+      }
+    },
+    "Not used in 90 days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không dùng 90 ngày"
+          }
+        }
+      }
+    },
+    "Nothing else found in your Library folder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thấy gì khác trong thư mục Library."
           }
         }
       }
@@ -4422,6 +4802,16 @@
         }
       }
     },
+    "Open App Management": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Quản lý ứng dụng"
+          }
+        }
+      }
+    },
     "Open Dashboard": {
       "localizations": {
         "vi": {
@@ -4514,6 +4904,16 @@
     },
     "Osin": {
       "shouldTranslate": false
+    },
+    "Osin can only uninstall apps in Applications. Apple's apps stay.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osin chỉ gỡ được app trong Applications. App của Apple được giữ lại."
+          }
+        }
+      }
     },
     "Osin can run Claude Code or Codex, if you use one, to look through your home folder like you would ask it in a chat, and propose what to remove.": {
       "localizations": {
@@ -5238,6 +5638,16 @@
         }
       }
     },
+    "Removing these needs an administrator. Show them in Finder to remove them yourself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá những mục này cần quyền quản trị. Mở trong Finder để tự xoá."
+          }
+        }
+      }
+    },
     "Repeat": {
       "localizations": {
         "vi": {
@@ -5478,6 +5888,16 @@
         }
       }
     },
+    "Saved windows": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ đã lưu"
+          }
+        }
+      }
+    },
     "Scan Home Folder": {
       "localizations": {
         "vi": {
@@ -5584,6 +6004,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Màn hình sáng"
+          }
+        }
+      }
+    },
+    "Scripts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Script"
           }
         }
       }
@@ -5701,6 +6131,16 @@
         }
       }
     },
+    "Settings for all users": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt cho mọi người dùng"
+          }
+        }
+      }
+    },
     "Settings of command-line tools.": {
       "localizations": {
         "vi": {
@@ -5717,6 +6157,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cài đặt của macOS và các app."
+          }
+        }
+      }
+    },
+    "Settings, saved state, web data and logs of apps that are no longer on this Mac, untouched for 30 days. Matched by the app's bundle ID only.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt, trạng thái đã lưu, dữ liệu web và log của các app không còn trên máy, không đụng tới 30 ngày. Chỉ khớp theo bundle ID của app."
+          }
+        }
+      }
+    },
+    "Shared container": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Container dùng chung"
           }
         }
       }
@@ -6334,6 +6794,16 @@
         }
       }
     },
+    "The app it belongs to is installed again, so it was kept.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App sở hữu nó đã được cài lại nên mục này được giữ."
+          }
+        }
+      }
+    },
     "The background scan skips Downloads and unused toolchains. Rescan to include them.": {
       "localizations": {
         "vi": {
@@ -6500,6 +6970,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy này chạy bằng điện lưới."
+          }
+        }
+      }
+    },
+    "This is not an app Osin can uninstall.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây không phải app Osin gỡ được."
           }
         }
       }
@@ -6680,6 +7160,26 @@
         }
       }
     },
+    "Uninstall": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ cài đặt"
+          }
+        }
+      }
+    },
+    "Uninstall %@?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ %@?"
+          }
+        }
+      }
+    },
     "Unknown": {
       "localizations": {
         "vi": {
@@ -6796,6 +7296,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tải lên"
+          }
+        }
+      }
+    },
+    "Use Finder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng Finder"
           }
         }
       }
@@ -6959,6 +7469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Theo dõi app"
+          }
+        }
+      }
+    },
+    "Web data": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu web"
           }
         }
       }
@@ -7483,6 +8003,16 @@
         }
       }
     },
+    "macOS needs your permission for Osin to remove apps.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS cần bạn cho phép thì Osin mới gỡ được app."
+          }
+        }
+      }
+    },
     "macOS protects some folders. Granting access lets Smart Scan measure caches there. Osin only reads paths listed in its open-source rules.": {
       "localizations": {
         "vi": {
@@ -7499,6 +8029,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS bảo vệ một số thư mục. Osin chỉ đọc các đường dẫn trong bộ quy tắc mã nguồn mở."
+          }
+        }
+      }
+    },
+    "matched by name": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khớp theo tên"
           }
         }
       }

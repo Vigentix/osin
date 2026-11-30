@@ -192,3 +192,71 @@ extension ScanCoordinator {
         return outcome
     }
 }
+
+extension ScanCoordinator {
+    /// Rule recorded for an app's leftovers moved while uninstalling it.
+    static let appLeftoversRule = CleanupRule(
+        id: "apps.uninstall.leftovers", name: String(localized: "App leftovers"), detail: "", tier: .review, action: .trash,
+        regenerable: false, paths: [], special: .appLeftovers
+    )
+
+    /// Uninstalls an app: the bundle to the Trash first, then the chosen leftovers (only if the app went,
+    /// and not while another copy of the app is installed: that copy still uses them).
+    func uninstall(_ app: InstalledApp, leftovers: [AppLeftover], useFinder: Bool) async -> UninstallOutcome {
+        guard !isBusy, !isScanningInBackground, let cleaner else {
+            let reason = String(localized: "Osin is busy cleaning. Try again in a moment.")
+            return UninstallOutcome(appFailure: CleanupFailure(url: app.url, reason: reason))
+        }
+        isTrashingSelection = true
+        defer { isTrashingSelection = false }
+        var outcome = UninstallOutcome()
+        let moved = useFinder ? await Self.trashWithFinder(app, cleaner: cleaner) : await cleaner.trashApp(app)
+        switch moved {
+        case let .success(item): outcome.app = item
+        case let .failure(failure):
+            outcome.appFailure = failure
+            return outcome
+        }
+        historyRevision += 1
+        onCleaned?()
+        let bundleID = app.bundleID
+        let others = await Task.detached { AppInventory.installations(of: bundleID) }.value.filter { $0 != app.url }
+        if let other = others.first {
+            outcome.otherCopy = other
+            return outcome
+        }
+        let items = leftovers.filter { !$0.isSystem }.map { leftover in
+            ScanItem(url: leftover.url, bytes: leftover.bytes, modified: nil, identity: leftover.identity)
+        }
+        if !items.isEmpty {
+            outcome.leftovers = await cleaner.clean([CleanupSelection(rule: Self.appLeftoversRule, items: items)])
+            historyRevision += 1
+        }
+        return outcome
+    }
+
+    /// When macOS does not let Osin move the app: the same checks, then Finder moves it (asking for a
+    /// password itself when needed). The path goes to AppleScript as an argument, never as script text,
+    /// and the item Finder put in the Trash is logged so History can restore it.
+    private static func trashWithFinder(_ app: InstalledApp, cleaner: Cleaner) async -> Result<TrashedItem, CleanupFailure> {
+        if let problem = await cleaner.appProblem(app) {
+            return .failure(CleanupFailure(url: app.url, kind: problem))
+        }
+        let script = [
+            "on run argv",
+            "tell application \"Finder\" to set trashed to delete (POSIX file (item 1 of argv) as alias)",
+            "return POSIX path of (trashed as alias)",
+            "end run"
+        ]
+        let arguments = script.flatMap { ["-e", $0] } + ["--", app.url.path]
+        let output = await CLILocator.run(URL(fileURLWithPath: "/usr/bin/osascript"), arguments, path: nil, timeout: 300)
+        let trashPath = (output ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trashPath.isEmpty, !FileManager.default.fileExists(atPath: app.url.path),
+              FileManager.default.fileExists(atPath: trashPath)
+        else {
+            return .failure(CleanupFailure(url: app.url, reason: String(localized: "Finder did not move the app.")))
+        }
+        let destination = URL(fileURLWithPath: trashPath.hasSuffix("/") ? String(trashPath.dropLast()) : trashPath)
+        return await .success(cleaner.recordTrashedApp(app, at: destination))
+    }
+}

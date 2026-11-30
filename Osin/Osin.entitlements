@@ -5,5 +5,8 @@
 	<!-- Osin is distributed outside the Mac App Store without the sandbox. See docs/adr/0002. -->
 	<key>com.apple.security.app-sandbox</key>
 	<false/>
+	<!-- Finder moves an app to the Trash when macOS does not let Osin (Apps › Use Finder). -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
 </dict>
 </plist>

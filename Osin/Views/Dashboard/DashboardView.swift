@@ -2,7 +2,7 @@ import AppKit
 import OsinCore
 import SwiftUI
 
-/// Main window: four sections in a native sidebar, content on the themed background.
+/// Main window: five sections in a native sidebar, content on the themed background.
 struct DashboardView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(ScanCoordinator.self) private var scan
@@ -96,6 +96,7 @@ struct DashboardView: View {
         switch section {
         case .overview: OverviewView()
         case .cleanup: CleanupView()
+        case .apps: AppsView()
         case .activity: ActivityView()
         case .system: SystemView()
         }
@@ -150,6 +151,7 @@ private struct SidebarItem<Trailing: View>: View {
 enum DashboardSection: String, CaseIterable, Identifiable {
     case overview
     case cleanup
+    case apps
     case activity
     case system
 
@@ -161,6 +163,7 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: "Overview"
         case .cleanup: "Cleanup"
+        case .apps: "Apps"
         case .activity: "Activity"
         case .system: "System"
         }
@@ -170,6 +173,7 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: "square.grid.2x2"
         case .cleanup: "sparkles"
+        case .apps: "square.stack.3d.up"
         case .activity: "waveform.path.ecg"
         case .system: "cpu"
         }
@@ -179,8 +183,9 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: "⌘1"
         case .cleanup: "⌘2"
-        case .activity: "⌘3"
-        case .system: "⌘4"
+        case .apps: "⌘3"
+        case .activity: "⌘4"
+        case .system: "⌘5"
         }
     }
 
@@ -188,8 +193,9 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: "1"
         case .cleanup: "2"
-        case .activity: "3"
-        case .system: "4"
+        case .apps: "3"
+        case .activity: "4"
+        case .system: "5"
         }
     }
 }

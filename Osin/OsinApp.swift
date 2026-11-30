@@ -29,6 +29,7 @@ struct OsinApp: App {
                 .environment(appDelegate.spaceLens)
                 .environment(appDelegate.agent)
                 .environment(appDelegate.aiProposals)
+                .environment(appDelegate.apps)
                 .onWindowVisibilityChange { appDelegate.monitor.setVisible(.dashboard, $0) }
                 .onDisappear { appDelegate.monitor.setVisible(.dashboard, false) }
         }
@@ -76,6 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let spaceLens = SpaceLensModel()
     let agent = AgentRunner()
     let aiProposals = AIProposalsModel()
+    let apps = AppsModel()
     let updater: Updater
     let housekeeper: Housekeeper
     private let notifier: Notifier
@@ -88,6 +90,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         notifier = Notifier()
         housekeeper = Housekeeper(monitor: monitor, scan: scan, keepAwake: keepAwake, notifier: notifier)
         super.init()
+    }
+
+    /// Space Lens, AI proposals and Apps move things to the Trash through Smart Scan's coordinator.
+    private func connectCleanupModels() {
+        spaceLens.trasher = { [scan] item in await scan.trashSelected(item) }
+        aiProposals.trasher = { [scan] items in await scan.trashSelectedItems(items) }
+        apps.uninstaller = { [scan] app, leftovers, useFinder in
+            await scan.uninstall(app, leftovers: leftovers, useFinder: useFinder)
+        }
+        aiProposals.startListening { [notifier] proposal in notifier.aiProposal(proposal) }
     }
 
     func applicationDidFinishLaunching(_: Notification) {
@@ -111,9 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             }
         }
         scan.onFreed = { [housekeeper] bytes in housekeeper.recordFreed(bytes) }
-        spaceLens.trasher = { [scan] item in await scan.trashSelected(item) }
-        aiProposals.trasher = { [scan] items in await scan.trashSelectedItems(items) }
-        aiProposals.startListening { [notifier] proposal in notifier.aiProposal(proposal) }
+        connectCleanupModels()
         scan.onScanFinished = { [weak self] in
             guard let self else { return }
             monitor.refreshStorage(reclaimable: scan.safeReclaimableBytes ?? 0)

@@ -86,6 +86,9 @@ extension CleanupFailure {
         case .originalExists: String(localized: "Something already exists at the original location.")
         case .notTheTrashedItem: String(localized: "The item in the Trash is not the one Osin moved there.")
         case let .appRunning(app): String(localized: "\(app) is open. Quit it and clean again.")
+        case .appInstalled: String(localized: "The app it belongs to is installed again, so it was kept.")
+        case .appManagementNeeded: String(localized: "macOS needs your permission for Osin to remove apps.")
+        case .notAnApp: String(localized: "This is not an app Osin can uninstall.")
         case let .system(message): message
         }
     }
