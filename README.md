@@ -178,6 +178,19 @@ Smart Scan also gained a review group for the settings, saved state and web data
   <img src="docs/images/apps-light.png" alt="Apps: installed apps by size with when each was last used; Blender selected, with its cache, saved windows and settings ticked, its app data matched by name left unticked, and an Uninstall button">
 </picture>
 
+### Startup: what runs by itself
+
+The Startup page lists the launch agents and background services in your Mac's standard launch folders, with whether each is running, waiting or off, and marks the ones whose app is gone. Turn one off and it stops now and stays off; turn it back on whenever you like. Osin never changes or deletes the item's files.
+
+- Your own items and those for every user need no password. System background services ask for an administrator password each time.
+- VPN, security and device management tools that Osin recognizes come with a warning, because turning them off may cut you off from a work network.
+- macOS does not let apps read the full Login Items list or the background items that apps register with macOS directly, so Osin shows the login helpers it finds inside your apps and links to System Settings for the rest.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/startup-dark.png">
+  <img src="docs/images/startup-light.png" alt="Startup: launch agents and background services in three groups, each with its state and a switch, one marked as belonging to an app that is gone and one marked as a work or security tool, followed by login helpers found inside apps">
+</picture>
+
 ### Activity that groups apps with their helpers
 
 Browser tabs, language servers and build services are counted with the app they belong to, so the numbers match what you can actually quit. Sort by memory or CPU, inspect the largest processes of an app, and quit it from the same place. System processes are listed but never offered for quitting.
@@ -212,7 +225,7 @@ Osin removes files on your Mac, so these rules are enforced in code and covered 
 8. **Apps are never cleaned while open:** browser and app caches wait until the app is closed, and cold projects are checked again right before cleaning.
 9. **AI can only propose.** Clean with AI has no tool that removes anything; what you approve goes to the Trash through the same checks as everything else.
 
-Osin runs in user space: no privileged helper, no kernel extension. Full Disk Access is optional and only lets the scan reach folders macOS protects, such as old device backups. The one admin action, `purge` in Settings › Advanced, asks for your password every time and explains why its effect is temporary.
+Osin runs in user space: no privileged helper, no kernel extension. Full Disk Access is optional and only lets the scan reach folders macOS protects, such as old device backups. Two actions need an administrator, and macOS asks for the password every time: `purge` in Settings › Advanced, which explains why its effect is temporary, and turning a system background service off or on in Startup.
 
 ## Privacy
 

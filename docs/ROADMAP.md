@@ -118,7 +118,7 @@ Each milestone ends with a working, demoable build.
 - [x] Clean with AI: `app_leftovers` tool (read only)
 
 ## v0.8 — Startup and tidying
-- [ ] Startup: user LaunchAgents (disable/enable), system agents and daemons (view; admin prompt to disable), approximate Login Items + System Settings link
+- [x] Startup: user and shared LaunchAgents (disable/enable, no password), daemons (admin prompt), approximate Login Items + System Settings link
 - [ ] Tidy Downloads and Desktop: sort or move to the Trash only, preview and Undo
 
 ## v2 backlog
