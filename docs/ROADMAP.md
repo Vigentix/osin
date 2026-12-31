@@ -119,7 +119,7 @@ Each milestone ends with a working, demoable build.
 
 ## v0.8 — Startup and tidying
 - [x] Startup: user and shared LaunchAgents (disable/enable, no password), daemons (admin prompt), approximate Login Items + System Settings link
-- [ ] Tidy Downloads and Desktop: sort or move to the Trash only, preview and Undo
+- [x] Tidy Downloads and Desktop: sort into folders in place or move to the Trash, preview, Undo and History
 
 ## v2 backlog
 Time Machine snapshots · weekly nudge · CLI (`osin scan`, `osin clean --safe`) · Widgets · Temperature / fan / GPU · Duplicate finder · Privileged helper daemon · Remote rule updates
