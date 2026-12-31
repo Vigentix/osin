@@ -103,3 +103,27 @@ struct StartupCommandTests {
         #expect(StartupCommand.turn(item("x; rm -rf ~", kind), on: false, uid: 501).isEmpty)
     }
 }
+
+struct StartupChangeTests {
+    @Test func turningOff() {
+        #expect(StartupChange(turnedOn: false, state: .off(stillLoaded: false)) == .done)
+        #expect(StartupChange(turnedOn: false, state: .off(stillLoaded: true)) == .stillStopping)
+        // A cancelled password prompt leaves everything as it was.
+        for state in [StartupState.running(pid: 5), .waiting, .notLoaded] {
+            #expect(StartupChange(turnedOn: false, state: state) == .nothingChanged)
+        }
+    }
+
+    @Test func turningOn() {
+        for state in [StartupState.running(pid: 5), .waiting, .notLoaded] {
+            #expect(StartupChange(turnedOn: true, state: state) == .done)
+        }
+        #expect(StartupChange(turnedOn: true, state: .off(stillLoaded: false)) == .nothingChanged)
+        #expect(StartupChange(turnedOn: true, state: .off(stillLoaded: true)) == .nothingChanged)
+    }
+
+    @Test(arguments: [true, false])
+    func anUnreadableStateIsNotSuccess(_ enabled: Bool) {
+        #expect(StartupChange(turnedOn: enabled, state: nil) == .unknown)
+    }
+}

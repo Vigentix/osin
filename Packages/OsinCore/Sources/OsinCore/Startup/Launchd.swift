@@ -98,3 +98,22 @@ public struct StartupCommand: Sendable, Equatable {
         )
     }
 }
+
+/// What a change did, judged from the state launchd reports afterwards rather than from exit codes.
+public enum StartupChange: Sendable, Equatable {
+    case done
+    /// Off, but the job has not stopped yet.
+    case stillStopping
+    /// Cancelled at the password prompt, or refused by macOS.
+    case nothingChanged
+    case unknown
+
+    public init(turnedOn: Bool, state: StartupState?) {
+        self = switch state {
+        case nil: .unknown
+        case .off(stillLoaded: true) where !turnedOn: .stillStopping
+        case .off: turnedOn ? .nothingChanged : .done
+        default: turnedOn ? .done : .nothingChanged
+        }
+    }
+}

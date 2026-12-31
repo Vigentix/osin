@@ -30,6 +30,7 @@ struct OsinApp: App {
                 .environment(appDelegate.agent)
                 .environment(appDelegate.aiProposals)
                 .environment(appDelegate.apps)
+                .environment(appDelegate.startup)
                 .onWindowVisibilityChange { appDelegate.monitor.setVisible(.dashboard, $0) }
                 .onDisappear { appDelegate.monitor.setVisible(.dashboard, false) }
         }
@@ -78,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let agent = AgentRunner()
     let aiProposals = AIProposalsModel()
     let apps = AppsModel()
+    let startup = StartupModel()
     let updater: Updater
     let housekeeper: Housekeeper
     private let notifier: Notifier
