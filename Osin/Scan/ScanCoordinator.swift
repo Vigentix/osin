@@ -57,6 +57,8 @@ final class ScanCoordinator {
 
     /// Called after a cleanup so metrics refresh right away.
     @ObservationIgnored var onCleaned: (() -> Void)?
+    /// Files Tidy moved that were put back from History.
+    @ObservationIgnored var onTidyPutBack: (([TidiedItem]) -> Void)?
     /// Called with the space a cleanup freed immediately (deleted or emptied), for the weekly report.
     @ObservationIgnored var onFreed: ((UInt64) -> Void)?
     /// Bumped whenever the cleanup log gains entries, so an open History reloads.
@@ -278,13 +280,13 @@ final class ScanCoordinator {
         }
     }
 
-    /// The newest 300 History entries and the total freed, read off the main thread.
-    func history() async -> (entries: [CleanupLog.Entry], totalFreed: UInt64) {
-        guard let log else { return ([], 0) }
+    /// The newest History entries, Tidy runs that can still be undone, and the total freed, read off the main thread.
+    func history() async -> (entries: [CleanupLog.Entry], tidyRuns: [TidyRun], totalFreed: UInt64) {
+        guard let log else { return ([], [], 0) }
         return await Task.detached(priority: .userInitiated) {
             let all = (try? log.entries()) ?? []
             let freed = (try? log.freedBytesTotal()) ?? 0
-            return (Array(all.suffix(300).reversed()), freed)
+            return (CleanupLog.historyRows(all, limit: 300), TidyRun.undoable(in: all), freed)
         }.value
     }
 
@@ -292,7 +294,7 @@ final class ScanCoordinator {
     func restore(_ entry: CleanupLog.Entry) async -> CleanupFailure? {
         // Tidy checks its own folders: the Desktop is off limits to everything else.
         if let tidied = TidiedItem(entry: entry) {
-            return await undoTidy([tidied]).first
+            return await undoTidyFromHistory([tidied]).first
         }
         let original = URL(fileURLWithPath: entry.path)
         guard let cleaner, let trashPath = entry.trashPath else { return CleanupFailure(url: original, kind: .notTheTrashedItem) }

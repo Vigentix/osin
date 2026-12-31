@@ -104,7 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             await scan.uninstall(app, leftovers: leftovers, useFinder: useFinder)
         }
         tidy.runner = { [scan] requests, folder in await scan.tidy(requests, in: folder) }
-        tidy.undoer = { [scan] items, folders in await scan.undoTidy(items, removing: folders) }
+        tidy.undoer = { [scan] items in await scan.undoTidy(items) }
+        scan.onTidyPutBack = { [tidy] items in tidy.putBackElsewhere(items) }
         aiProposals.startListening { [notifier] proposal in notifier.aiProposal(proposal) }
     }
 

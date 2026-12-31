@@ -17,6 +17,10 @@ public struct CleanupLog: Sendable {
         public let trashPath: String?
         /// The trashed item, so a restore from History can verify it is the same item.
         public let identity: FileIdentity?
+        /// Tidy only: the run this belongs to, so all of it can be undone from History.
+        public let run: String?
+        /// Tidy only: the folder the file went into, when that run made it, so undoing can take it away.
+        public let madeFolder: String?
 
         public init(
             date: Date = Date(),
@@ -25,7 +29,9 @@ public struct CleanupLog: Sendable {
             path: String,
             bytes: UInt64,
             trashPath: String? = nil,
-            identity: FileIdentity? = nil
+            identity: FileIdentity? = nil,
+            run: String? = nil,
+            madeFolder: String? = nil
         ) {
             self.date = date
             self.ruleID = ruleID
@@ -34,6 +40,8 @@ public struct CleanupLog: Sendable {
             self.bytes = bytes
             self.trashPath = trashPath
             self.identity = identity
+            self.run = run
+            self.madeFolder = madeFolder
         }
     }
 

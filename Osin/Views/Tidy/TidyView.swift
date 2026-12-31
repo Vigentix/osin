@@ -27,11 +27,11 @@ struct TidyView: View {
             footer
         }
         .task { await model.load() }
-        .confirmationDialog(Text("Tidy \(model.requests.count) files?"), isPresented: $confirming) {
+        .confirmationDialog(Text("Tidy \(model.selection.requests.count) files?"), isPresented: $confirming) {
             Button("Tidy") { Task { await model.run() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(verbatim: TidyText.plan(model.requests, in: model.folder))
+            Text(verbatim: TidyText.plan(model.selection.requests, in: model.folder))
         }
     }
 
@@ -88,7 +88,7 @@ struct TidyView: View {
     }
 
     private var footer: some View {
-        let requests = model.requests
+        let requests = model.selection.requests
         return VStack(spacing: 0) {
             Divider().overlay(Theme.border)
             HStack {
@@ -170,14 +170,18 @@ private struct TidyGroupCard: View {
     @Environment(TidyModel.self) private var model
 
     var body: some View {
-        let included = model.included(group)
+        let included = group.items.filter(model.selection.isTicked)
         let expanded = model.expanded.contains(group.kind)
-        let action = model.action(for: group.kind)
+        let action = model.selection.action(for: group.kind)
         let size = (included.isEmpty ? group.items : included).reduce(0) { $0 + $1.bytes }
         Card(padding: 8) {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Toggle(isOn: Binding(get: { !included.isEmpty }, set: { _ in model.toggle(group) })) {
+                    // Two sources that differ when only some files are ticked: the checkbox then shows a dash.
+                    Toggle(sources: [
+                        Binding(get: { !included.isEmpty }, set: { model.set(group, ticked: $0) }),
+                        Binding(get: { included.count == group.items.count }, set: { model.set(group, ticked: $0) })
+                    ], isOn: \.self) {
                         Text(TidyText.name(group.kind))
                     }
                     .toggleStyle(.checkbox)
@@ -214,7 +218,7 @@ private struct TidyGroupCard: View {
                             Text(verbatim: "→ " + TidyText.destination(group.kind, choice, in: model.folder)).tag(choice)
                         }
                     } label: {
-                        Text("Where to")
+                        Text("Where to: \(String(localized: TidyText.name(group.kind)))")
                     }
                     .labelsHidden()
                     .frame(width: 210, alignment: .trailing)
@@ -235,9 +239,10 @@ private struct TidyGroupCard: View {
 private struct TidyFileRow: View {
     let item: TidyItem
     @Environment(TidyModel.self) private var model
+    @FocusState private var finderFocused: Bool
 
     var body: some View {
-        let included = model.isIncluded(item)
+        let included = model.selection.isTicked(item)
         HoverRow { hovering in
             HStack(spacing: 12) {
                 Toggle(isOn: Binding(get: { included }, set: { _ in model.toggle(item) })) {
@@ -258,7 +263,8 @@ private struct TidyFileRow: View {
                     Image(systemName: "magnifyingglass").frame(width: 22, height: 22)
                 }
                 .buttonStyle(SecondaryButtonStyle())
-                .opacity(hovering ? 1 : 0)
+                .focused($finderFocused)
+                .opacity(hovering || finderFocused ? 1 : 0)
                 .accessibilityLabel(Text("Show in Finder"))
             }
             .padding(.horizontal, 8)
@@ -269,13 +275,16 @@ private struct TidyFileRow: View {
 
 /// What the last run did, with Undo and anything that stayed.
 private struct TidyResultCard: View {
-    let result: TidyModel.Result
+    let result: TidyResult
     @Environment(TidyModel.self) private var model
 
     var body: some View {
         Card(padding: 14) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
+                    if result.folder != model.folder {
+                        Text(TidyText.name(result.folder)).fontWeight(.semibold)
+                    }
                     if result.restored > 0 {
                         Label("Put back \(result.restored) files.", systemImage: "arrow.uturn.backward").foregroundStyle(Theme.goodText)
                         Text("They count as new again: choose Any age to see them all.").font(.system(size: 12))
@@ -286,6 +295,9 @@ private struct TidyResultCard: View {
                             systemImage: "checkmark.circle"
                         )
                         .foregroundStyle(Theme.goodText)
+                    }
+                    if result.missing > 0 {
+                        Text("\(result.missing) files were no longer there.").font(.system(size: 12)).foregroundStyle(Theme.text2)
                     }
                     if !result.failures.isEmpty {
                         Label("\(result.failures.count) files stayed where they were:", systemImage: "exclamationmark.triangle")

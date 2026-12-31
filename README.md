@@ -151,7 +151,7 @@ For everything no rule knows about, Space Lens measures your home folder (about 
 Tidy lists the loose files in Downloads or on your Desktop by kind: images, PDFs, documents, videos, audio, archives and installers. Each kind shows where it will go, such as `Downloads/Images`, or you can send it to the Trash instead. Open a kind to see and untick single files, choose how old files must be, then confirm.
 
 - Files stay inside the same folder, are never deleted, and never replace another file: a taken name gets a number.
-- Undo puts everything back, and History can put back single files later.
+- Undo puts everything back. Later, History can undo a whole run or put back single files.
 - Folders, hidden files, links and unfinished downloads are left alone. Tidy never runs on a schedule, and Clean with AI cannot use it.
 
 <picture>

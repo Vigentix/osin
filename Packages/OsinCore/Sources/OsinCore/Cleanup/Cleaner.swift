@@ -67,6 +67,8 @@ public struct CleanupFailure: Sendable, Identifiable {
         case notTheTrashedItem
         /// The file Tidy sorted is no longer where Osin put it.
         case notTheMovedItem
+        /// The file Tidy sorted was edited or replaced since; saving often replaces a file.
+        case changedSinceMove
         /// The app that owns the item is running (its display name); close it and clean again.
         case appRunning(String)
         /// A leftover's app was installed again since the scan.
@@ -101,6 +103,7 @@ public struct CleanupFailure: Sendable, Identifiable {
         case .originalExists: "Something already exists at the original location."
         case .notTheTrashedItem: "The item in the Trash is not the one Osin moved there."
         case .notTheMovedItem: "The file is no longer where Osin put it."
+        case .changedSinceMove: "The file changed since Osin moved it."
         case let .appRunning(app): "\(app) is running."
         case .appInstalled: "The app it belongs to is installed again."
         case .appManagementNeeded: "macOS needs App Management permission to remove apps."

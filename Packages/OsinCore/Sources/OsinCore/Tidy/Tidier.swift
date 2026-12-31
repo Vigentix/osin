@@ -29,14 +29,20 @@ public struct TidiedItem: Sendable, Equatable, Identifiable {
     public let action: TidyAction
     public let folder: TidyFolder
     public let identity: FileIdentity
+    /// The run made the folder the file went into, so undoing takes that folder away once it is empty.
+    public let madeFolder: Bool
 
-    public init(originalURL: URL, currentURL: URL, bytes: UInt64, action: TidyAction, folder: TidyFolder, identity: FileIdentity) {
+    public init(
+        originalURL: URL, currentURL: URL, bytes: UInt64, action: TidyAction, folder: TidyFolder, identity: FileIdentity,
+        madeFolder: Bool = false
+    ) {
         self.originalURL = originalURL
         self.currentURL = currentURL
         self.bytes = bytes
         self.action = action
         self.folder = folder
         self.identity = identity
+        self.madeFolder = madeFolder
     }
 
     /// A move recorded in the log, or nil when the entry is not one of Tidy's.
@@ -51,7 +57,7 @@ public struct TidiedItem: Sendable, Equatable, Identifiable {
         }
         self.init(
             originalURL: URL(fileURLWithPath: entry.path), currentURL: URL(fileURLWithPath: current), bytes: entry.bytes,
-            action: action, folder: folder, identity: identity
+            action: action, folder: folder, identity: identity, madeFolder: entry.madeFolder != nil
         )
     }
 }
@@ -59,8 +65,8 @@ public struct TidiedItem: Sendable, Equatable, Identifiable {
 public struct TidyOutcome: Sendable {
     public var moved: [TidiedItem] = []
     public var failures: [CleanupFailure] = []
-    /// Kind folders this run made, so undoing can take them away again.
-    public var createdFolders: [URL] = []
+    /// Files that were already gone when their turn came.
+    public var missing = 0
 
     public init() {}
 }
@@ -88,36 +94,42 @@ public actor Tidier {
             return outcome
         }
         let root = folder.url(home: home)
+        let run = UUID().uuidString
+        var created: [URL] = []
         for request in requests {
             let item = request.item
             var info = stat()
             if isDirectly(item.url, in: root), lstat(item.url.path, &info) != 0, errno == ENOENT {
+                outcome.missing += 1
                 continue
             }
             do {
                 try check(item, root: root)
                 let destination = switch request.action {
-                case .sort: try sort(item, root: root, created: &outcome.createdFolders)
+                case .sort: try sort(item, root: root, created: &created)
                 case .trash: try trash.moveToTrash(item.url)
                 }
                 let moved = TidiedItem(
                     originalURL: item.url, currentURL: destination, bytes: item.bytes, action: request.action, folder: folder,
-                    identity: FileIdentity(path: destination.path) ?? item.identity
+                    identity: FileIdentity(path: destination.path) ?? item.identity,
+                    madeFolder: request.action == .sort && created.contains { $0.path == destination.deletingLastPathComponent().path }
                 )
                 outcome.moved.append(moved)
-                record(moved, action: request.action == .sort ? "move" : "trash")
+                record(moved, action: request.action == .sort ? "move" : "trash", run: run)
             } catch {
                 outcome.failures.append(failure(error, at: item.url))
             }
         }
         // A folder made for a file that then could not move is left behind empty: take it away.
-        outcome.createdFolders.removeAll { rmdir($0.path) == 0 }
+        for folder in created {
+            rmdir(folder.path) // only succeeds when empty
+        }
         return outcome
     }
 
-    /// Puts files back where they were, never over something that is there now. `folders` are removed if
-    /// that leaves them empty.
-    public func undo(_ items: [TidiedItem], removing folders: [URL] = []) -> [CleanupFailure] {
+    /// Puts files back where they were, never over something that is there now. Folders Tidy made
+    /// for them are removed if that leaves them empty.
+    public func undo(_ items: [TidiedItem]) -> [CleanupFailure] {
         guard log.isWritable() else { return items.map { CleanupFailure(url: $0.originalURL, kind: .logUnavailable) } }
         var failures: [CleanupFailure] = []
         for item in items {
@@ -129,7 +141,8 @@ public actor Tidier {
                 failures.append(failure(error, at: item.originalURL))
             }
         }
-        for folder in folders where isKindFolder(folder) {
+        let made = Set(items.filter(\.madeFolder).map { $0.currentURL.deletingLastPathComponent() })
+        for folder in made where isKindFolder(folder) {
             rmdir(folder.path) // only succeeds when empty
         }
         return failures
@@ -163,7 +176,10 @@ public actor Tidier {
             throw CleanupFailure(url: item.originalURL, kind: .notTheMovedItem)
         }
         guard RegularFile(path: item.currentURL.path)?.identity == item.identity else {
-            throw CleanupFailure(url: item.originalURL, kind: item.action == .sort ? .notTheMovedItem : .notTheTrashedItem)
+            guard item.action == .sort else { throw CleanupFailure(url: item.originalURL, kind: .notTheTrashedItem) }
+            var info = stat()
+            let isThere = lstat(item.currentURL.path, &info) == 0
+            throw CleanupFailure(url: item.originalURL, kind: isThere ? .changedSinceMove : .notTheMovedItem)
         }
     }
 
@@ -223,10 +239,11 @@ public actor Tidier {
         (error as? CleanupFailure) ?? CleanupFailure(url: url, kind: .system(error.localizedDescription))
     }
 
-    private func record(_ item: TidiedItem, action: String) {
+    private func record(_ item: TidiedItem, action: String, run: String? = nil) {
         try? log.append(.init(
             ruleID: item.folder.ruleID, action: action, path: item.originalURL.path, bytes: item.bytes,
-            trashPath: item.currentURL.path, identity: item.identity
+            trashPath: item.currentURL.path, identity: item.identity, run: run,
+            madeFolder: item.madeFolder ? item.currentURL.deletingLastPathComponent().path : nil
         ))
     }
 }

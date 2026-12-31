@@ -43,6 +43,18 @@ struct TidyScannerTests {
         #expect(try names(fixture, folder: .desktop) == ["c.png"])
     }
 
+    @Test func skipsAliasesAndFilesHiddenByFlag() throws {
+        let fixture = try FixtureHome()
+        let target = try fixture.file("Downloads/a.png")
+        var hidden = try fixture.file("Downloads/hidden.png")
+        var values = URLResourceValues()
+        values.isHidden = true
+        try hidden.setResourceValues(values)
+        let alias = try target.bookmarkData(options: .suitableForBookmarkFile)
+        try URL.writeBookmarkData(alias, to: fixture.home.appendingPathComponent("Downloads/alias.png"))
+        #expect(try names(fixture) == ["a.png"])
+    }
+
     @Test func skipsDownloadsInProgress() throws {
         let fixture = try FixtureHome()
         for name in ["a.crdownload", "b.part", "c.download", "movie.mp4", "movie.mp4.part", "done.zip"] {
@@ -118,7 +130,7 @@ struct TidierTests {
         #expect(try text("\(folder.rawValue)/PDFs/b.pdf") == "b")
         #expect(!exists("\(folder.rawValue)/a.png"))
 
-        #expect(await tidier.undo(outcome.moved, removing: outcome.createdFolders).isEmpty)
+        #expect(await tidier.undo(outcome.moved).isEmpty)
         #expect(try text("\(folder.rawValue)/a.png") == "a")
         #expect(!exists("\(folder.rawValue)/Images"))
     }
@@ -129,7 +141,7 @@ struct TidierTests {
         try fixture.file("Downloads/b.pdf")
         let outcome = try await run(.sort)
         try fixture.file("Downloads/Images/mine.png")
-        #expect(await tidier.undo(outcome.moved, removing: outcome.createdFolders).isEmpty)
+        #expect(await tidier.undo(outcome.moved).isEmpty)
         #expect(exists("Downloads/PDFs"))
         #expect(exists("Downloads/Images/mine.png"))
     }
@@ -151,7 +163,7 @@ struct TidierTests {
         try write("Downloads/a.png", "sorted")
         let outcome = try await run(.sort)
         try write("Downloads/a.png", "new")
-        let failures = await tidier.undo(outcome.moved, removing: outcome.createdFolders)
+        let failures = await tidier.undo(outcome.moved)
         #expect(failures.map(\.kind) == [.originalExists])
         #expect(try text("Downloads/a.png") == "new")
         #expect(try text("Downloads/Images/a.png") == "sorted")
@@ -211,12 +223,13 @@ struct TidierTests {
         #expect(outcome.failures.map(\.kind) == [.changedSinceScan, .changedSinceScan])
     }
 
-    @Test func aMissingFileIsSkippedQuietly() async throws {
+    @Test func aMissingFileIsCountedNotFailed() async throws {
         let file = try fixture.file("Downloads/a.png")
         let items = try scan()
         try FileManager.default.removeItem(at: file)
         let outcome = await tidier.run(items.map { TidyRequest(item: $0, action: .sort) }, in: .downloads)
         #expect(outcome.moved.isEmpty && outcome.failures.isEmpty)
+        #expect(outcome.missing == 1)
         #expect(!exists("Downloads/Images"))
     }
 
@@ -283,8 +296,44 @@ struct TidierTests {
         let sorted = try #require(outcome.moved.first).currentURL
         try FileManager.default.moveItem(at: sorted, to: fixture.outside.appendingPathComponent("elsewhere.png"))
         try fixture.file("Downloads/Images/a.png")
-        #expect(await tidier.undo(outcome.moved).map(\.kind) == [.notTheMovedItem])
+        #expect(await tidier.undo(outcome.moved).map(\.kind) == [.changedSinceMove])
         #expect(!exists("Downloads/a.png"))
+        try FileManager.default.removeItem(at: sorted)
+        #expect(await tidier.undo(outcome.moved).map(\.kind) == [.notTheMovedItem])
+    }
+
+    @Test func undoOnlyTakesFromAKindFolder() async throws {
+        try fixture.file("Downloads/a.png")
+        let moved = try #require(try await run(.sort).moved.first)
+        let elsewhere = try fixture.file("Documents/a.png")
+        let forged = try TidiedItem(
+            originalURL: moved.originalURL, currentURL: elsewhere, bytes: 1, action: .sort, folder: .downloads,
+            identity: #require(FileIdentity(path: elsewhere.path))
+        )
+        #expect(await tidier.undo([forged]).map(\.kind) == [.notTheMovedItem])
+        #expect(exists("Documents/a.png"))
+    }
+
+    @Test func undoNeedsTheLog() async throws {
+        try fixture.file("Downloads/a.png")
+        let outcome = try await run(.sort)
+        let blocked = Tidier(home: fixture.home, log: CleanupLog(url: URL(fileURLWithPath: "/nonexistent/osin/log.jsonl")))
+        #expect(await blocked.undo(outcome.moved).map(\.kind) == [.logUnavailable])
+        #expect(exists("Downloads/Images/a.png"))
+    }
+
+    @Test func aFolderLinkedSinceTheScanIsRefused() async throws {
+        try fixture.file("Desktop/a.png")
+        let items = try scan(.desktop)
+        let desktop = fixture.home.appendingPathComponent("Desktop")
+        let real = fixture.outside.appendingPathComponent("Desktop")
+        try FileManager.default.moveItem(at: desktop, to: real)
+        try FileManager.default.createSymbolicLink(at: desktop, withDestinationURL: real)
+        for action in TidyAction.allCases {
+            let outcome = await tidier.run(items.map { TidyRequest(item: $0, action: action) }, in: .desktop)
+            #expect(outcome.failures.map(\.kind) == [.throughSymbolicLink])
+        }
+        #expect(FileManager.default.fileExists(atPath: real.appendingPathComponent("a.png").path))
     }
 
     @Test func otherCleanupsStillRefuseTheDesktop() async throws {

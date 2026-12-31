@@ -490,6 +490,16 @@
         }
       }
     },
+    "%lld files were no longer there.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tệp không còn ở đó nữa."
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "vi": {
@@ -4797,7 +4807,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có gì để dọn ở đây."
+            "value": "Không có gì để sắp xếp ở đây."
           }
         }
       }
@@ -6621,6 +6631,16 @@
         }
       }
     },
+    "Show all %lld runs": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện cả %lld lượt"
+          }
+        }
+      }
+    },
     "Show icon in the Dock": {
       "localizations": {
         "vi": {
@@ -7304,6 +7324,16 @@
         }
       }
     },
+    "The file changed since Osin moved it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp đã thay đổi sau khi Osin chuyển đi."
+          }
+        }
+      }
+    },
     "The file is no longer where Osin put it.": {
       "localizations": {
         "vi": {
@@ -7524,6 +7554,16 @@
         }
       }
     },
+    "Tidied %@: %lld files can go back": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sắp xếp %1$@: có thể đưa %2$lld tệp về chỗ cũ"
+          }
+        }
+      }
+    },
     "Tidy": {
       "localizations": {
         "vi": {
@@ -7539,7 +7579,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dọn %lld tệp"
+            "value": "Sắp xếp %lld tệp"
           }
         }
       }
@@ -7549,7 +7589,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dọn %lld tệp?"
+            "value": "Sắp xếp %lld tệp?"
           }
         }
       }
@@ -7736,6 +7776,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoàn tác"
+          }
+        }
+      }
+    },
+    "Undo this run": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác lượt này"
           }
         }
       }
@@ -8143,12 +8193,12 @@
         }
       }
     },
-    "Where to": {
+    "Where to: %@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chuyển đến"
+            "value": "Chuyển đến: %@"
           }
         }
       }
