@@ -290,6 +290,10 @@ final class ScanCoordinator {
 
     /// Restores one History entry. Returns why it failed, or `nil` on success.
     func restore(_ entry: CleanupLog.Entry) async -> CleanupFailure? {
+        // Tidy checks its own folders: the Desktop is off limits to everything else.
+        if let tidied = TidiedItem(entry: entry) {
+            return await undoTidy([tidied]).first
+        }
         let original = URL(fileURLWithPath: entry.path)
         guard let cleaner, let trashPath = entry.trashPath else { return CleanupFailure(url: original, kind: .notTheTrashedItem) }
         // Not while anything scans or cleans: a scan could list it as missing, a chore could clean it again.

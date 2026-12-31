@@ -53,6 +53,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Vigentix. GPL-3.0."
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Osin asks Finder to move an app to the Trash when macOS does not let Osin do it."
+        INFOPLIST_KEY_NSDownloadsFolderUsageDescription: "Osin lists files in Downloads so you can clean up or sort them. Nothing moves until you confirm."
+        INFOPLIST_KEY_NSDesktopFolderUsageDescription: "Osin lists files on your Desktop so you can sort them. Nothing moves until you confirm."
         CODE_SIGN_ENTITLEMENTS: Osin/Osin.entitlements
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"

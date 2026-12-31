@@ -85,6 +85,7 @@ extension CleanupFailure {
         case .couldNotCheckAge: String(localized: "Part of the item could not be read, so Osin could not confirm it is old. It was kept.")
         case .originalExists: String(localized: "Something already exists at the original location.")
         case .notTheTrashedItem: String(localized: "The item in the Trash is not the one Osin moved there.")
+        case .notTheMovedItem: String(localized: "The file is no longer where Osin put it.")
         case let .appRunning(app): String(localized: "\(app) is open. Quit it and clean again.")
         case .appInstalled: String(localized: "The app it belongs to is installed again, so it was kept.")
         case .appManagementNeeded: String(localized: "macOS needs your permission for Osin to remove apps.")

@@ -460,6 +460,36 @@
         }
       }
     },
+    "%lld files go into folders in %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld tệp vào các thư mục trong %2$@."
+          }
+        }
+      }
+    },
+    "%lld files go to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tệp vào Thùng rác."
+          }
+        }
+      }
+    },
+    "%lld files stayed where they were:": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tệp vẫn ở chỗ cũ:"
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "vi": {
@@ -516,6 +546,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld mục · %2$lld đã tắt"
+          }
+        }
+      }
+    },
+    "%lld of %lld files · %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld tệp · %3$@"
           }
         }
       }
@@ -816,6 +856,16 @@
         }
       }
     },
+    "Age": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ cũ"
+          }
+        }
+      }
+    },
     "Alerts": {
       "localizations": {
         "vi": {
@@ -892,6 +942,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi một app dùng trên 80% CPU suốt 5 phút, hoặc tăng thêm 2 GB bộ nhớ trong 30 phút. Mỗi app tối đa một lần mỗi ngày. Các app bạn chọn bỏ qua từ thông báo sẽ hiện ở đây."
+          }
+        }
+      }
+    },
+    "Any age": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thời gian"
           }
         }
       }
@@ -1076,6 +1136,16 @@
         }
       }
     },
+    "Archives": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp nén"
+          }
+        }
+      }
+    },
     "Asked": {
       "localizations": {
         "vi": {
@@ -1092,6 +1162,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lúc"
+          }
+        }
+      }
+    },
+    "Audio": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh"
           }
         }
       }
@@ -1886,6 +1966,16 @@
         }
       }
     },
+    "Collapsed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang thu gọn"
+          }
+        }
+      }
+    },
     "Collecting data…": {
       "localizations": {
         "vi": {
@@ -2112,6 +2202,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thư viện của dự án không đụng tới 90 ngày. Chạy lệnh install của trình quản lý gói để cài lại."
+          }
+        }
+      }
+    },
+    "Desktop": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop"
           }
         }
       }
@@ -2396,6 +2496,16 @@
         }
       }
     },
+    "Documents": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "vi": {
@@ -2462,6 +2572,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gói đã tải của npm, pnpm, Gradle và Cargo. Sẽ tải lại ở lần cài sau."
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
           }
         }
       }
@@ -2589,12 +2709,22 @@
         }
       }
     },
-    "Everything Osin removes is listed here.": {
+    "Everything Osin removes or sorts is listed here.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mọi thứ Osin đã dọn đều được liệt kê ở đây."
+            "value": "Mọi thứ Osin xoá hoặc sắp xếp đều được ghi ở đây."
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang mở rộng"
           }
         }
       }
@@ -2665,6 +2795,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tên thư mục và dung lượng được gửi tới Anthropic hoặc OpenAI qua chính Claude Code hoặc Codex của bạn, kèm các tệp hướng dẫn thường dùng của CLI (CLAUDE.md, AGENTS.md), và tính vào hạn mức gói của bạn. Osin không bao giờ đăng nhập hay giữ token."
+          }
+        }
+      }
+    },
+    "Folders, hidden files, links and unfinished downloads are left alone. Files are never deleted or overwritten.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osin không đụng tới thư mục, tệp ẩn, liên kết và tệp đang tải dở. Không tệp nào bị xoá hẳn hay ghi đè."
           }
         }
       }
@@ -3248,6 +3388,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bỏ qua app này"
+          }
+        }
+      }
+    },
+    "Images": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh"
           }
         }
       }
@@ -4612,6 +4762,16 @@
         }
       }
     },
+    "Nothing selected.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa chọn tệp nào."
+          }
+        }
+      }
+    },
     "Nothing to change. Your Mac had a good week.": {
       "localizations": {
         "vi": {
@@ -4628,6 +4788,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có gì để dọn"
+          }
+        }
+      }
+    },
+    "Nothing to tidy here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì để dọn ở đây."
           }
         }
       }
@@ -4788,6 +4958,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "node_modules cũ"
+          }
+        }
+      }
+    },
+    "Older than %lld days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cũ hơn %lld ngày"
           }
         }
       }
@@ -5155,6 +5335,16 @@
         }
       }
     },
+    "Osin needs your permission to see this folder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osin cần bạn cho phép để xem thư mục này."
+          }
+        }
+      }
+    },
     "Osin never cleans automatically. It only tells you when something needs attention.": {
       "localizations": {
         "vi": {
@@ -5265,6 +5455,16 @@
         }
       }
     },
+    "Other files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp khác"
+          }
+        }
+      }
+    },
     "Over 1 GB in your home folder": {
       "localizations": {
         "vi": {
@@ -5304,6 +5504,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "P %1$@ · E %2$@"
+          }
+        }
+      }
+    },
+    "PDFs": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF"
           }
         }
       }
@@ -5534,6 +5744,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Purge…"
+          }
+        }
+      }
+    },
+    "Put back %lld files.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đưa %lld tệp về chỗ cũ."
           }
         }
       }
@@ -6634,6 +6854,26 @@
         }
       }
     },
+    "Sorted %lld files, moved %lld to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sắp xếp %1$lld tệp, đưa %2$lld tệp vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Sorted into %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xếp vào %@"
+          }
+        }
+      }
+    },
     "Space Lens": {
       "localizations": {
         "vi": {
@@ -7064,6 +7304,16 @@
         }
       }
     },
+    "The file is no longer where Osin put it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp không còn ở nơi Osin đã đặt."
+          }
+        }
+      }
+    },
     "The item changed since the scan. Scan again to include it.": {
       "localizations": {
         "vi": {
@@ -7194,6 +7444,16 @@
         }
       }
     },
+    "They count as new again: choose Any age to see them all.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các tệp này lại được tính là mới: chọn Mọi thời gian để thấy tất cả."
+          }
+        }
+      }
+    },
     "This Mac runs on mains power.": {
       "localizations": {
         "vi": {
@@ -7260,6 +7520,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ mất vài giây."
+          }
+        }
+      }
+    },
+    "Tidy": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp xếp"
+          }
+        }
+      }
+    },
+    "Tidy %lld files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn %lld tệp"
+          }
+        }
+      }
+    },
+    "Tidy %lld files?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn %lld tệp?"
           }
         }
       }
@@ -7360,12 +7650,32 @@
         }
       }
     },
+    "Try again": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
     "Turn On Clean with AI": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bật Dọn bằng AI"
+          }
+        }
+      }
+    },
+    "Turn it on for Osin in System Settings › Privacy & Security › Files & Folders, then come back here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật cho Osin trong System Settings › Privacy & Security › Files & Folders, rồi quay lại đây."
           }
         }
       }
@@ -7663,6 +7973,16 @@
         }
       }
     },
+    "Videos": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
     "View": {
       "localizations": {
         "vi": {
@@ -7823,6 +8143,16 @@
         }
       }
     },
+    "Where to": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển đến"
+          }
+        }
+      }
+    },
     "Whether your Mac locks follows your Lock Screen settings.": {
       "localizations": {
         "vi": {
@@ -7919,6 +8249,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bạn có thể đổi bất cứ lúc nào trong Cài đặt."
+          }
+        }
+      }
+    },
+    "You can undo this.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thể hoàn tác."
           }
         }
       }

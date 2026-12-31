@@ -79,7 +79,7 @@ struct CleanupHistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Everything Osin removes is listed here.")
+                Text("Everything Osin removes or sorts is listed here.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.text2)
                 if entries.isEmpty {
@@ -110,7 +110,7 @@ struct CleanupHistoryView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.path.isEmpty ? entry.ruleID : entry.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
                         .font(.system(size: 12, design: .monospaced)).lineLimit(1).truncationMode(.middle)
-                    Text("\(label(for: entry.action)) · \(entry.date.formatted(date: .abbreviated, time: .shortened))")
+                    Text("\(label(for: entry)) · \(entry.date.formatted(date: .abbreviated, time: .shortened))")
                         .font(.system(size: 11)).foregroundStyle(Theme.text3)
                     if let error = restoreErrors[entry.id] {
                         Text(verbatim: error).font(.system(size: 11)).foregroundStyle(Theme.fairText)
@@ -118,7 +118,7 @@ struct CleanupHistoryView: View {
                 }
                 Spacer()
                 Text(Format.storage(entry.bytes)).monospacedDigit().foregroundStyle(Theme.text2)
-                if entry.action == "trash", canRestore(entry) {
+                if entry.action == "trash" || entry.action == "move", canRestore(entry) {
                     Button("Restore") {
                         Task {
                             if let failure = await scan.restore(entry) {
@@ -139,7 +139,7 @@ struct CleanupHistoryView: View {
     }
 
     private func canRestore(_ entry: CleanupLog.Entry) -> Bool {
-        // Only offered while the exact trashed item is still in the Trash. Entries without a recorded
+        // Only offered while the exact item is still in the Trash, or in the folder it was sorted into. Entries without a recorded
         // identity (before v0.1.1) cannot be verified, so they are not offered.
         guard !restoredIDs.contains(entry.id), let identity = entry.identity, let trashPath = entry.trashPath else { return false }
         return FileIdentity(path: trashPath) == identity && !FileManager.default.fileExists(atPath: entry.path)
@@ -149,13 +149,16 @@ struct CleanupHistoryView: View {
         switch action {
         case "delete": "trash.slash"
         case "trash": "trash"
+        case "move": "folder"
         case "restore": "arrow.uturn.backward"
         default: "gearshape.2"
         }
     }
 
-    private func label(for action: String) -> String {
-        switch action {
+    private func label(for entry: CleanupLog.Entry) -> String {
+        switch entry.action {
+        case "move":
+            String(localized: "Sorted into \(URL(fileURLWithPath: entry.trashPath ?? "").deletingLastPathComponent().lastPathComponent)")
         case "delete": String(localized: "Deleted")
         case "trash": String(localized: "Moved to Trash")
         case "restore": String(localized: "Restored")
