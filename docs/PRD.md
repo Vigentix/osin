@@ -143,7 +143,7 @@ Remote rule updates are out of scope for MVP.
 
 - **User-space only.** No privileged helper daemon in the MVP.
 - **Full Disk Access** is optional. Onboarding explains why it is needed and links to System Settings. Without it, protected locations are skipped and the report shows them as "needs access".
-- Root-only actions (`purge`, system caches, TM snapshots) ask for the admin password per action through Authorization Services.
+- Root-only actions (`purge`, system caches, TM snapshots, turning a launch daemon off or on) ask for the admin password per action through Authorization Services.
 
 ### 6.9 Background & notifications
 
@@ -164,6 +164,12 @@ Remote rule updates are out of scope for MVP.
 ### 6.11 Privacy & updates
 
 No analytics or crash reporting SDKs. Sparkle checks a GitHub-hosted appcast; the check can be disabled entirely.
+
+### 6.12 Startup (v0.8)
+
+- Lists third-party launch agents and daemons with their state; Apple's items are left out.
+- Off and on go through `launchctl` and are reversible; plists are never changed (ADR 0011).
+- Login Items are approximate, with a link to System Settings.
 
 ## 7. UX
 
