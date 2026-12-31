@@ -52,6 +52,15 @@
             }
         }
 
+        private static func pageModels() -> (AppsModel, StartupModel) {
+            let (apps, startup) = (AppsModel(), StartupModel())
+            if DemoData.isActive {
+                apps.loadDemo()
+                startup.loadDemo()
+            }
+            return (apps, startup)
+        }
+
         // swiftlint:disable:next function_parameter_count
         static func run(
             monitor: SystemMonitor, scan: ScanCoordinator, keepAwake: KeepAwakeController, housekeeper: Housekeeper,
@@ -63,10 +72,7 @@
                 spaceLens: spaceLens, agent: agent, aiProposals: aiProposals
             )
 
-            let apps = AppsModel()
-            if DemoData.isActive {
-                apps.loadDemo()
-            }
+            let (apps, startup) = pageModels()
             let navigator = Navigator()
             let screens = [
                 Screen(name: "overview", section: .overview, size: CGSize(width: 1200, height: 1200), view: nil),
@@ -77,6 +83,7 @@
                     AICleanView().environment(AIProposalsModel()).background(Theme.background)
                 )),
                 Screen(name: "apps", section: .apps, size: CGSize(width: 1200, height: 780), view: nil),
+                Screen(name: "startup", section: .startup, size: CGSize(width: 1200, height: 900), view: nil),
                 Screen(name: "activity", section: .activity, size: CGSize(width: 1200, height: 780), view: nil),
                 Screen(name: "system", section: .system, size: CGSize(width: 1200, height: 940), view: nil),
                 Screen(name: "system-scrolled", section: .system, size: CGSize(width: 1200, height: 700), view: nil, scrollY: 320),
@@ -121,6 +128,7 @@
                         .environment(agent)
                         .environment(aiProposals)
                         .environment(apps)
+                        .environment(startup)
                         .environment(Updater())
                         .environment(\.colorScheme, scheme)
                         .frame(width: screen.size.width, height: screen.size.height)

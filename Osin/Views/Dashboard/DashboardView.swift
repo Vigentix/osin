@@ -2,7 +2,7 @@ import AppKit
 import OsinCore
 import SwiftUI
 
-/// Main window: five sections in a native sidebar, content on the themed background.
+/// Main window: six sections in a native sidebar, content on the themed background.
 struct DashboardView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(ScanCoordinator.self) private var scan
@@ -97,6 +97,7 @@ struct DashboardView: View {
         case .overview: OverviewView()
         case .cleanup: CleanupView()
         case .apps: AppsView()
+        case .startup: StartupView()
         case .activity: ActivityView()
         case .system: SystemView()
         }
@@ -152,6 +153,7 @@ enum DashboardSection: String, CaseIterable, Identifiable {
     case overview
     case cleanup
     case apps
+    case startup
     case activity
     case system
 
@@ -164,6 +166,7 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         case .overview: "Overview"
         case .cleanup: "Cleanup"
         case .apps: "Apps"
+        case .startup: "Startup"
         case .activity: "Activity"
         case .system: "System"
         }
@@ -174,6 +177,7 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         case .overview: "square.grid.2x2"
         case .cleanup: "sparkles"
         case .apps: "square.stack.3d.up"
+        case .startup: "power"
         case .activity: "waveform.path.ecg"
         case .system: "cpu"
         }
@@ -184,8 +188,9 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         case .overview: "⌘1"
         case .cleanup: "⌘2"
         case .apps: "⌘3"
-        case .activity: "⌘4"
-        case .system: "⌘5"
+        case .startup: "⌘4"
+        case .activity: "⌘5"
+        case .system: "⌘6"
         }
     }
 
@@ -194,8 +199,9 @@ enum DashboardSection: String, CaseIterable, Identifiable {
         case .overview: "1"
         case .cleanup: "2"
         case .apps: "3"
-        case .activity: "4"
-        case .system: "5"
+        case .startup: "4"
+        case .activity: "5"
+        case .system: "6"
         }
     }
 }

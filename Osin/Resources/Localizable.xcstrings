@@ -510,6 +510,16 @@
         }
       }
     },
+    "%lld items · %lld off": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld mục · %2$lld đã tắt"
+          }
+        }
+      }
+    },
     "%lld out of 100": {
       "localizations": {
         "vi": {
@@ -996,6 +1006,16 @@
         }
       }
     },
+    "App is gone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng đã gỡ"
+          }
+        }
+      }
+    },
     "App leftovers": {
       "localizations": {
         "vi": {
@@ -1032,6 +1052,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không liệt kê app của Apple: macOS giữ chúng. Lần dùng cuối lấy từ Spotlight."
+          }
+        }
+      }
+    },
+    "Apple's own items are not listed. Turning an item off keeps its files, so you can turn it back on here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không hiện các mục của Apple. Tắt một mục vẫn giữ nguyên tệp của nó, nên bạn có thể bật lại ở đây."
           }
         }
       }
@@ -2679,6 +2709,16 @@
         }
       }
     },
+    "For every user": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho mọi người dùng"
+          }
+        }
+      }
+    },
     "For example: don't touch the weather-api project; I don't use Docker any more": {
       "localizations": {
         "vi": {
@@ -3362,6 +3402,16 @@
         }
       }
     },
+    "It stops now, which may interrupt what it is doing, and stays off until you turn it back on.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này dừng ngay, có thể làm gián đoạn việc đang chạy, và sẽ tắt cho đến khi bạn bật lại."
+          }
+        }
+      }
+    },
     "Its settings and data were kept: another copy is installed at %@.": {
       "localizations": {
         "vi": {
@@ -3708,6 +3758,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khoá ngay và tắt màn hình. App, lượt tải và lệnh trong Terminal vẫn chạy tiếp."
+          }
+        }
+      }
+    },
+    "Login Items (approximate)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục đăng nhập (ước lượng)"
           }
         }
       }
@@ -4322,6 +4382,16 @@
         }
       }
     },
+    "No items match.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có mục nào khớp."
+          }
+        }
+      }
+    },
     "No placebo “Free RAM” button. Osin shows memory pressure and which app to quit.": {
       "localizations": {
         "vi": {
@@ -4452,6 +4522,16 @@
         }
       }
     },
+    "Not running": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chạy"
+          }
+        }
+      }
+    },
     "Not selected by default.": {
       "localizations": {
         "vi": {
@@ -4472,12 +4552,32 @@
         }
       }
     },
+    "Nothing changed. The request was cancelled or macOS refused it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có gì thay đổi. Yêu cầu đã bị huỷ hoặc macOS từ chối."
+          }
+        }
+      }
+    },
     "Nothing else found in your Library folder.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Không thấy gì khác trong thư mục Library."
+          }
+        }
+      }
+    },
+    "Nothing here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có mục nào."
           }
         }
       }
@@ -4568,6 +4668,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "TUỲ CHỌN"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tắt"
+          }
+        }
+      }
+    },
+    "Off from the next login, but still running now.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẽ tắt từ lần đăng nhập sau, nhưng hiện vẫn đang chạy."
           }
         }
       }
@@ -4925,6 +5045,16 @@
         }
       }
     },
+    "Osin cannot read this file": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osin không đọc được tệp này"
+          }
+        }
+      }
+    },
     "Osin checks every 30 seconds using about 0.1% CPU, and never cleans on its own.": {
       "localizations": {
         "vi": {
@@ -4941,6 +5071,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Osin đã dọn %@"
+          }
+        }
+      }
+    },
+    "Osin could not check whether this worked.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osin không kiểm tra được thay đổi đã có hiệu lực chưa."
           }
         }
       }
@@ -5758,6 +5898,16 @@
         }
       }
     },
+    "Running": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chạy"
+          }
+        }
+      }
+    },
     "Running Smart Scan": {
       "localizations": {
         "vi": {
@@ -5774,6 +5924,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy nóng"
+          }
+        }
+      }
+    },
+    "Runs as the system, before anyone logs in. macOS asks for an administrator password to change one.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy với quyền hệ thống, trước khi có người đăng nhập. macOS hỏi mật khẩu quản trị khi bạn thay đổi."
           }
         }
       }
@@ -6034,6 +6194,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tìm app và lệnh"
+          }
+        }
+      }
+    },
+    "Search startup items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm mục khởi động"
           }
         }
       }
@@ -6524,6 +6694,26 @@
         }
       }
     },
+    "Starts when anyone logs in. Turning one off affects only your account.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy khi bất kỳ ai đăng nhập. Tắt một mục chỉ ảnh hưởng tài khoản của bạn."
+          }
+        }
+      }
+    },
+    "Starts when you log in.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy khi bạn đăng nhập."
+          }
+        }
+      }
+    },
     "Startup": {
       "localizations": {
         "vi": {
@@ -6690,6 +6880,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hệ thống"
+          }
+        }
+      }
+    },
+    "System background": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nền hệ thống"
           }
         }
       }
@@ -6984,6 +7184,16 @@
         }
       }
     },
+    "This looks like a VPN, security or device management tool. Turning it off may cut you off from your work network or break company rules.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây có vẻ là công cụ VPN, bảo mật hoặc quản lý thiết bị. Tắt nó có thể làm bạn mất kết nối mạng công ty hoặc vi phạm quy định công ty."
+          }
+        }
+      }
+    },
     "This rule is not allowed to delete permanently.": {
       "localizations": {
         "vi": {
@@ -7126,6 +7336,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bật Dọn bằng AI"
+          }
+        }
+      }
+    },
+    "Turn off": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt"
+          }
+        }
+      }
+    },
+    "Turn off %@?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt %@?"
           }
         }
       }
@@ -7433,6 +7663,16 @@
         }
       }
     },
+    "Waiting": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ"
+          }
+        }
+      }
+    },
     "Waits until %@ is closed": {
       "localizations": {
         "vi": {
@@ -7579,6 +7819,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có quyền, các vị trí đó sẽ bị bỏ qua và được đánh dấu trong báo cáo."
+          }
+        }
+      }
+    },
+    "Work or security": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công việc hoặc bảo mật"
           }
         }
       }
@@ -7843,6 +8093,16 @@
         }
       }
     },
+    "Yours": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Của bạn"
+          }
+        }
+      }
+    },
     "Zalo data": {
       "localizations": {
         "vi": {
@@ -7979,6 +8239,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "giữ lại"
+          }
+        }
+      }
+    },
+    "macOS does not let apps read the full list. These helpers were found inside your apps.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không cho ứng dụng đọc danh sách đầy đủ. Các mục này được tìm thấy bên trong ứng dụng của bạn."
           }
         }
       }
