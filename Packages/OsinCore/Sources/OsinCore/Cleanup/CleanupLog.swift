@@ -9,10 +9,11 @@ public struct CleanupLog: Sendable {
 
         public let date: Date
         public let ruleID: String
-        /// `delete`, `trash`, `restore` or `builtin:<kind>`.
+        /// `delete`, `trash`, `move` (sorted by Tidy), `restore` or `builtin:<kind>`.
         public let action: String
         public let path: String
         public let bytes: UInt64
+        /// Where the item went: the Trash, or the folder it was sorted into (`move`).
         public let trashPath: String?
         /// The trashed item, so a restore from History can verify it is the same item.
         public let identity: FileIdentity?
