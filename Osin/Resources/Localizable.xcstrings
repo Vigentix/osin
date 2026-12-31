@@ -1056,16 +1056,6 @@
         }
       }
     },
-    "Apple's own items are not listed. Turning an item off keeps its files, so you can turn it back on here.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không hiện các mục của Apple. Tắt một mục vẫn giữ nguyên tệp của nó, nên bạn có thể bật lại ở đây."
-          }
-        }
-      }
-    },
     "Apps": {
       "localizations": {
         "vi": {
@@ -4512,6 +4502,16 @@
         }
       }
     },
+    "Not listed: items labelled com.apple, and background items that apps register with macOS directly (see System Settings).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không hiện: các mục có nhãn com.apple và các mục chạy nền mà ứng dụng đăng ký trực tiếp với macOS (xem trong System Settings)."
+          }
+        }
+      }
+    },
     "Not locked": {
       "localizations": {
         "vi": {
@@ -4682,12 +4682,22 @@
         }
       }
     },
-    "Off from the next login, but still running now.": {
+    "Off from the next login, but it has not stopped yet.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sẽ tắt từ lần đăng nhập sau, nhưng hiện vẫn đang chạy."
+            "value": "Sẽ tắt từ lần đăng nhập sau, nhưng hiện chưa dừng hẳn."
+          }
+        }
+      }
+    },
+    "Off from the next restart, but it has not stopped yet.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẽ tắt từ lần khởi động lại sau, nhưng hiện chưa dừng hẳn."
           }
         }
       }
@@ -4818,6 +4828,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vào ngày"
+          }
+        }
+      }
+    },
+    "On from the next login, but macOS could not start it now.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẽ bật từ lần đăng nhập sau, nhưng macOS chưa khởi động được ngay."
+          }
+        }
+      }
+    },
+    "On from the next restart, but macOS could not start it now.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẽ bật từ lần khởi động lại sau, nhưng macOS chưa khởi động được ngay."
           }
         }
       }
@@ -7356,6 +7386,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tắt %@?"
+          }
+        }
+      }
+    },
+    "Turning an item off keeps its files, so you can turn it back on here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt một mục vẫn giữ nguyên tệp của nó, nên bạn có thể bật lại ở đây."
           }
         }
       }

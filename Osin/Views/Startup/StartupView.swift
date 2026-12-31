@@ -14,7 +14,7 @@ struct StartupView: View {
             PageHeader(title: "Startup", subtitle: summary) {
                 searchField(text: $model.query)
                 Button {
-                    Task { await model.load() }
+                    Task { await model.refresh() }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
@@ -33,9 +33,15 @@ struct StartupView: View {
                             locked: true
                         )
                         loginItems
-                        Text("Apple's own items are not listed. Turning an item off keeps its files, so you can turn it back on here.")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Theme.text3)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(
+                                "Not listed: items labelled com.apple, and background items that apps register with macOS directly (see System Settings)."
+                            )
+                            Text("Turning an item off keeps its files, so you can turn it back on here.")
+                        }
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.text3)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -45,7 +51,7 @@ struct StartupView: View {
         }
         .padding(.horizontal, 32)
         .padding(.top, 28)
-        .task { await model.load() }
+        .task { await model.refresh() }
         .background {
             Button("") { searchFocused = true }.keyboardShortcut("f").opacity(0).accessibilityHidden(true)
         }
@@ -61,12 +67,14 @@ struct StartupView: View {
             Button("Turn off", role: .destructive) { Task { await model.turn(item, on: false) } }
             Button("Cancel", role: .cancel) {}
         } message: { item in
+            // Several items of one app can share its name.
+            let label = Text(verbatim: "\(item.label ?? item.url.lastPathComponent)\n\n")
             if item.isSensitive {
-                Text(
+                label + Text(
                     "This looks like a VPN, security or device management tool. Turning it off may cut you off from your work network or break company rules."
                 )
             } else {
-                Text("It stops now, which may interrupt what it is doing, and stays off until you turn it back on.")
+                label + Text("It stops now, which may interrupt what it is doing, and stays off until you turn it back on.")
             }
         }
     }
@@ -241,7 +249,7 @@ private struct StartupRow: View {
                         }
                     }
                 )) {
-                    Text(item.name)
+                    Text(verbatim: "\(item.name), \(item.label ?? "")")
                 }
                 .labelsHidden()
                 .toggleStyle(.switch)

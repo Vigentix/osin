@@ -180,11 +180,11 @@ Smart Scan also gained a review group for the settings, saved state and web data
 
 ### Startup: what runs by itself
 
-The Startup page lists the launch agents and background services that apps installed on your Mac, with whether each is running, waiting or off, and marks the ones whose app is gone. Turn one off and it stops now and stays off; turn it back on whenever you like. Osin never changes or deletes the item's files.
+The Startup page lists the launch agents and background services in your Mac's standard launch folders, with whether each is running, waiting or off, and marks the ones whose app is gone. Turn one off and it stops now and stays off; turn it back on whenever you like. Osin never changes or deletes the item's files.
 
 - Your own items and those for every user need no password. System background services ask for an administrator password each time.
 - VPN, security and device management tools that Osin recognizes come with a warning, because turning them off may cut you off from a work network.
-- macOS does not let apps read the full Login Items list, so Osin shows the login helpers it finds inside your apps and links to System Settings.
+- macOS does not let apps read the full Login Items list or the background items that apps register with macOS directly, so Osin shows the login helpers it finds inside your apps and links to System Settings for the rest.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/startup-dark.png">

@@ -104,6 +104,8 @@ public enum StartupChange: Sendable, Equatable {
     case done
     /// Off, but the job has not stopped yet.
     case stillStopping
+    /// On again, but launchd did not load it now.
+    case onButNotLoaded
     /// Cancelled at the password prompt, or refused by macOS.
     case nothingChanged
     case unknown
@@ -113,6 +115,7 @@ public enum StartupChange: Sendable, Equatable {
         case nil: .unknown
         case .off(stillLoaded: true) where !turnedOn: .stillStopping
         case .off: turnedOn ? .nothingChanged : .done
+        case .notLoaded where turnedOn: .onButNotLoaded
         default: turnedOn ? .done : .nothingChanged
         }
     }

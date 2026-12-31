@@ -115,9 +115,11 @@ struct StartupChangeTests {
     }
 
     @Test func turningOn() {
-        for state in [StartupState.running(pid: 5), .waiting, .notLoaded] {
+        for state in [StartupState.running(pid: 5), .waiting] {
             #expect(StartupChange(turnedOn: true, state: state) == .done)
         }
+        // Allowed again, but launchd did not load it: the user must hear about it.
+        #expect(StartupChange(turnedOn: true, state: .notLoaded) == .onButNotLoaded)
         #expect(StartupChange(turnedOn: true, state: .off(stillLoaded: false)) == .nothingChanged)
         #expect(StartupChange(turnedOn: true, state: .off(stillLoaded: true)) == .nothingChanged)
     }

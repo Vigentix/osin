@@ -26,6 +26,8 @@ final class StartupModel {
     private(set) var messages: [String: String] = [:]
     var query = ""
     @ObservationIgnored private var isDemo = false
+    /// Numbers each load, so one that started earlier never replaces newer results.
+    @ObservationIgnored private var latestLoad = 0
 
     func rows(of kind: StartupItem.Kind) -> [Row] {
         rows.filter { row in
@@ -40,8 +42,16 @@ final class StartupModel {
 
     // MARK: Loading
 
-    func load() async {
+    /// For the page and its Refresh button: old messages may no longer be true.
+    func refresh() async {
+        messages = messages.filter { changing.contains($0.key) }
+        await load()
+    }
+
+    private func load() async {
         guard !isDemo else { return }
+        latestLoad += 1
+        let number = latestLoad
         let home = FileManager.default.homeDirectoryForCurrentUser
         async let found = Task.detached(priority: .userInitiated) {
             (StartupInventory.items(home: home), StartupInventory.loginHelpers(home: home))
@@ -50,6 +60,7 @@ final class StartupModel {
         async let system = Self.readDomain(.daemon)
         let (items, helpers) = await found
         let domains = await (session: session, system: system)
+        guard number == latestLoad else { return }
         rows = items.map { item in
             Row(item: item, state: (item.kind == .daemon ? domains.system : domains.session)?.state(of: item))
         }
@@ -69,6 +80,13 @@ final class StartupModel {
         guard !isDemo, !changing.contains(item.id) else { return }
         changing.insert(item.id)
         messages[item.id] = nil
+        if enabled {
+            // Loading fails while the old job is still stopping.
+            for _ in 0 ..< 10 {
+                guard await Self.readDomain(item.kind)?.state(of: item) == .off(stillLoaded: true) else { break }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
         for command in StartupCommand.turn(item, on: enabled, uid: getuid()) {
             _ = await CLILocator.run(command.executable, command.arguments, path: nil, timeout: item.kind == .daemon ? 300 : 20)
         }
@@ -79,13 +97,20 @@ final class StartupModel {
             change = await Self.result(of: item, turnedOn: enabled)
         }
         await load()
-        messages[item.id] = switch change {
-        case .done: nil
-        case .stillStopping: String(localized: "Off from the next login, but still running now.")
-        case .nothingChanged: String(localized: "Nothing changed. The request was cancelled or macOS refused it.")
-        case .unknown: String(localized: "Osin could not check whether this worked.")
-        }
+        messages[item.id] = Self.message(for: change, daemon: item.kind == .daemon)
         changing.remove(item.id)
+    }
+
+    private static func message(for change: StartupChange, daemon: Bool) -> String? {
+        switch (change, daemon) {
+        case (.done, _): nil
+        case (.stillStopping, true): String(localized: "Off from the next restart, but it has not stopped yet.")
+        case (.stillStopping, false): String(localized: "Off from the next login, but it has not stopped yet.")
+        case (.onButNotLoaded, true): String(localized: "On from the next restart, but macOS could not start it now.")
+        case (.onButNotLoaded, false): String(localized: "On from the next login, but macOS could not start it now.")
+        case (.nothingChanged, _): String(localized: "Nothing changed. The request was cancelled or macOS refused it.")
+        case (.unknown, _): String(localized: "Osin could not check whether this worked.")
+        }
     }
 
     private nonisolated static func result(of item: StartupItem, turnedOn: Bool) async -> StartupChange {
