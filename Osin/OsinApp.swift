@@ -31,6 +31,7 @@ struct OsinApp: App {
                 .environment(appDelegate.aiProposals)
                 .environment(appDelegate.apps)
                 .environment(appDelegate.startup)
+                .environment(appDelegate.tidy)
                 .onWindowVisibilityChange { appDelegate.monitor.setVisible(.dashboard, $0) }
                 .onDisappear { appDelegate.monitor.setVisible(.dashboard, false) }
         }
@@ -80,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let aiProposals = AIProposalsModel()
     let apps = AppsModel()
     let startup = StartupModel()
+    let tidy = TidyModel()
     let updater: Updater
     let housekeeper: Housekeeper
     private let notifier: Notifier
@@ -94,13 +96,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         super.init()
     }
 
-    /// Space Lens, AI proposals and Apps move things to the Trash through Smart Scan's coordinator.
+    /// Space Lens, AI proposals, Apps and Tidy move things through Smart Scan's coordinator.
     private func connectCleanupModels() {
         spaceLens.trasher = { [scan] item in await scan.trashSelected(item) }
         aiProposals.trasher = { [scan] items in await scan.trashSelectedItems(items) }
         apps.uninstaller = { [scan] app, leftovers, useFinder in
             await scan.uninstall(app, leftovers: leftovers, useFinder: useFinder)
         }
+        tidy.runner = { [scan] requests, folder in await scan.tidy(requests, in: folder) }
+        tidy.undoer = { [scan] items in await scan.undoTidy(items) }
+        scan.onTidyPutBack = { [tidy] items in tidy.putBackElsewhere(items) }
         aiProposals.startListening { [notifier] proposal in notifier.aiProposal(proposal) }
     }
 

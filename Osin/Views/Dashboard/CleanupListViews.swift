@@ -75,18 +75,24 @@ struct CleanupHistoryView: View {
     @State private var restoredIDs: Set<String> = []
     /// Why a Restore from History did not work, per entry.
     @State private var restoreErrors: [String: String] = [:]
+    @State private var tidyRuns: [TidyRun] = []
+    @State private var showsAllRuns = false
+    @State private var undoingRun: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Everything Osin removes is listed here.")
+                Text("Everything Osin removes or sorts is listed here.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.text2)
+                if !tidyRuns.isEmpty {
+                    tidyRunsCard
+                }
                 if entries.isEmpty {
                     Card { Text("No cleanups yet").foregroundStyle(Theme.text2) }
                 } else {
                     Card(padding: 8) {
-                        VStack(spacing: 0) {
+                        LazyVStack(spacing: 0) {
                             ForEach(entries) { entry in row(entry) }
                         }
                     }
@@ -101,6 +107,55 @@ struct CleanupHistoryView: View {
         let history = await scan.history()
         entries = history.entries
         totalFreed = history.totalFreed
+        tidyRuns = history.tidyRuns
+    }
+
+    /// Whole Tidy runs, however many files they moved.
+    private var tidyRunsCard: some View {
+        Card(padding: 8) {
+            VStack(spacing: 0) {
+                ForEach(showsAllRuns ? tidyRuns : Array(tidyRuns.prefix(3))) { run in runRow(run) }
+                if tidyRuns.count > 3, !showsAllRuns {
+                    Button("Show all \(tidyRuns.count) runs") { showsAllRuns = true }
+                        .buttonStyle(GhostButtonStyle())
+                        .padding(.vertical, 6)
+                }
+            }
+        }
+    }
+
+    private func runRow(_ run: TidyRun) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "folder").foregroundStyle(Theme.text2).frame(width: 20).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tidied \(String(localized: TidyText.name(run.folder))): \(run.items.count) files can go back")
+                Text(run.date.formatted(date: .abbreviated, time: .shortened)).font(.system(size: 11)).foregroundStyle(Theme.text3)
+                if let error = restoreErrors[run.id] {
+                    Text(verbatim: error).font(.system(size: 11)).foregroundStyle(Theme.fairText)
+                }
+            }
+            Spacer()
+            if undoingRun == run.id {
+                ProgressView().controlSize(.small)
+            }
+            Button("Undo this run") { undo(run) }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(undoingRun != nil)
+        }
+        .padding(.horizontal, 10)
+        .frame(minHeight: 44)
+    }
+
+    private func undo(_ run: TidyRun) {
+        undoingRun = run.id
+        Task {
+            let failures = await scan.undoTidyFromHistory(run.items)
+            restoreErrors[run.id] = failures.first.map {
+                String(localized: "\(failures.count) files stayed where they were:") + " \($0.url.lastPathComponent): \($0.localizedReason)"
+            }
+            undoingRun = nil
+            await reload()
+        }
     }
 
     private func row(_ entry: CleanupLog.Entry) -> some View {
@@ -110,7 +165,7 @@ struct CleanupHistoryView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.path.isEmpty ? entry.ruleID : entry.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
                         .font(.system(size: 12, design: .monospaced)).lineLimit(1).truncationMode(.middle)
-                    Text("\(label(for: entry.action)) · \(entry.date.formatted(date: .abbreviated, time: .shortened))")
+                    Text("\(label(for: entry)) · \(entry.date.formatted(date: .abbreviated, time: .shortened))")
                         .font(.system(size: 11)).foregroundStyle(Theme.text3)
                     if let error = restoreErrors[entry.id] {
                         Text(verbatim: error).font(.system(size: 11)).foregroundStyle(Theme.fairText)
@@ -118,7 +173,7 @@ struct CleanupHistoryView: View {
                 }
                 Spacer()
                 Text(Format.storage(entry.bytes)).monospacedDigit().foregroundStyle(Theme.text2)
-                if entry.action == "trash", canRestore(entry) {
+                if entry.action == "trash" || entry.action == "move", canRestore(entry) {
                     Button("Restore") {
                         Task {
                             if let failure = await scan.restore(entry) {
@@ -139,7 +194,7 @@ struct CleanupHistoryView: View {
     }
 
     private func canRestore(_ entry: CleanupLog.Entry) -> Bool {
-        // Only offered while the exact trashed item is still in the Trash. Entries without a recorded
+        // Only offered while the exact item is still in the Trash, or in the folder it was sorted into. Entries without a recorded
         // identity (before v0.1.1) cannot be verified, so they are not offered.
         guard !restoredIDs.contains(entry.id), let identity = entry.identity, let trashPath = entry.trashPath else { return false }
         return FileIdentity(path: trashPath) == identity && !FileManager.default.fileExists(atPath: entry.path)
@@ -149,13 +204,16 @@ struct CleanupHistoryView: View {
         switch action {
         case "delete": "trash.slash"
         case "trash": "trash"
+        case "move": "folder"
         case "restore": "arrow.uturn.backward"
         default: "gearshape.2"
         }
     }
 
-    private func label(for action: String) -> String {
-        switch action {
+    private func label(for entry: CleanupLog.Entry) -> String {
+        switch entry.action {
+        case "move":
+            String(localized: "Sorted into \(URL(fileURLWithPath: entry.trashPath ?? "").deletingLastPathComponent().lastPathComponent)")
         case "delete": String(localized: "Deleted")
         case "trash": String(localized: "Moved to Trash")
         case "restore": String(localized: "Restored")

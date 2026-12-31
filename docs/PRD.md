@@ -86,7 +86,7 @@ A single scan covering three areas:
 |---|---|---|
 | **Safe** | Pre-checked | `~/Library/Caches/*`, `~/Library/Logs/*`, browser caches, Xcode `DerivedData`, old Xcode `Archives`, unavailable simulators (`xcrun simctl delete unavailable`), Homebrew / npm / pnpm / yarn / pip / CocoaPods / Gradle caches, Trash |
 | **Review** | Shown, unchecked | `node_modules` in projects untouched > 90 days, Downloads older than 30 days, `.dmg`/`.pkg` installers, old Xcode archives, old iOS device backups, unavailable simulators, Empty Trash |
-| **Never** | Always excluded | `~/Documents`, `~/Desktop`, Photos library, Mail data, iCloud Drive, anything outside declared rule paths |
+| **Never** | Always excluded | `~/Documents`, `~/Desktop` (except files the user confirms in Tidy, §6.13), Photos library, Mail data, iCloud Drive, anything outside declared rule paths |
 
 **Large files:** files > 1 GB are listed for manual review only, never auto-selected.
 
@@ -170,6 +170,11 @@ No analytics or crash reporting SDKs. Sparkle checks a GitHub-hosted appcast; th
 - Lists third-party launch agents and daemons with their state; Apple's items are left out.
 - Off and on go through `launchctl` and are reversible; plists are never changed (ADR 0011).
 - Login Items are approximate, with a link to System Settings.
+
+### 6.13 Tidy (v0.8)
+
+- Loose files in Downloads or on the Desktop, by kind: sorted into folders in the same place, or moved to the Trash.
+- Listed first, ticked and confirmed by the user, never overwritten, undoable (ADR 0012). Not available to chores or the AI.
 
 ## 7. UX
 

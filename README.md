@@ -146,6 +146,19 @@ For everything no rule knows about, Space Lens measures your home folder (about 
   <img src="docs/images/space-lens-light.png" alt="Space Lens: a treemap of the home folder with Developer, Library and .colima as the largest blocks, and a list with sizes and explanations">
 </picture>
 
+### Tidy: sort Downloads and the Desktop
+
+Tidy lists the loose files in Downloads or on your Desktop by kind: images, PDFs, documents, videos, audio, archives and installers. Each kind shows where it will go, such as `Downloads/Images`, or you can send it to the Trash instead. Open a kind to see and untick single files, choose how old files must be, then confirm.
+
+- Files stay inside the same folder, are never deleted, and never replace another file: a taken name gets a number.
+- Undo puts everything back. Later, History can undo a whole run or put back single files.
+- Folders, hidden files, links and unfinished downloads are left alone. Tidy never runs on a schedule, and Clean with AI cannot use it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tidy-dark.png">
+  <img src="docs/images/tidy-light.png" alt="Tidy: files in Downloads older than 7 days grouped by kind, each group with a checkbox and the folder it will go to; Images is open and shows its three files">
+</picture>
+
 ### Clean with AI, using your own Claude Code or Codex
 
 If you already use [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), Osin can run it to look through your home folder the way you would ask it in a chat, and propose what to remove. It is off until you turn it on in Settings › AI.
@@ -216,8 +229,8 @@ CPU per core, memory pressure with its breakdown, disk throughput, network and b
 Osin removes files on your Mac, so these rules are enforced in code and covered by tests that run against throwaway folders:
 
 1. **Only regenerable caches are deleted.** Everything else goes to the Trash and can be restored from the result screen or from History.
-2. **Nothing outside the [rules](Packages/OsinCore/Sources/OsinCore/Rules/rules.json) is touched.** Rules are data (paths and patterns, never commands) and are limited to your home folder. The one exception is an app you uninstall yourself from the Apps page: it moves from Applications to the Trash, and Apple's apps are never offered.
-3. **Protected locations are never cleaned:** Documents, Desktop, Pictures, Movies, Music, Mail, iCloud Drive, Messages, Keychains, Safari data, `.ssh`, system folders, and any folder that contains them.
+2. **Nothing outside the [rules](Packages/OsinCore/Sources/OsinCore/Rules/rules.json) is touched.** Rules are data (paths and patterns, never commands) and are limited to your home folder. There are two exceptions, both picked by you: an app you uninstall from the Apps page moves from Applications to the Trash (Apple's apps are never offered), and files you confirm in Tidy move within Downloads or the Desktop, or to the Trash.
+3. **Protected locations are never cleaned:** Documents, Desktop, Pictures, Movies, Music, Mail, iCloud Drive, Messages, Keychains, Safari data, `.ssh`, system folders, and any folder that contains them. Only Tidy may move files on the Desktop, and only loose files you ticked and confirmed.
 4. **Symlinks are never followed**, and every item is checked again right before it is removed.
 5. **Unavailable simulators, Empty Trash and Docker images or volumes cannot be undone.** They are never preselected, and Osin warns you before running them.
 6. **Every action is logged** in `~/Library/Application Support/Osin/cleanup-log.jsonl`.

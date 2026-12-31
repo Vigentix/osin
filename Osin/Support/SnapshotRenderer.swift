@@ -52,13 +52,14 @@
             }
         }
 
-        private static func pageModels() -> (AppsModel, StartupModel) {
-            let (apps, startup) = (AppsModel(), StartupModel())
+        private static func pageModels() -> (AppsModel, StartupModel, TidyModel) {
+            let (apps, startup, tidy) = (AppsModel(), StartupModel(), TidyModel())
             if DemoData.isActive {
                 apps.loadDemo()
                 startup.loadDemo()
+                tidy.loadDemo()
             }
-            return (apps, startup)
+            return (apps, startup, tidy)
         }
 
         // swiftlint:disable:next function_parameter_count
@@ -72,12 +73,13 @@
                 spaceLens: spaceLens, agent: agent, aiProposals: aiProposals
             )
 
-            let (apps, startup) = pageModels()
+            let (apps, startup, tidy) = pageModels()
             let navigator = Navigator()
             let screens = [
                 Screen(name: "overview", section: .overview, size: CGSize(width: 1200, height: 1200), view: nil),
                 Screen(name: "cleanup", section: .cleanup, size: CGSize(width: 1200, height: 780), view: nil),
                 Screen(name: "space-lens", section: .cleanup, size: CGSize(width: 1200, height: 780), view: nil, cleanupTab: .spaceLens),
+                Screen(name: "tidy", section: .cleanup, size: CGSize(width: 1200, height: 900), view: nil, cleanupTab: .tidy),
                 Screen(name: "ai-review", section: .cleanup, size: CGSize(width: 1200, height: 900), view: nil, cleanupTab: .cleanWithAI),
                 Screen(name: "ai-start", section: nil, size: CGSize(width: 900, height: 900), view: AnyView(
                     AICleanView().environment(AIProposalsModel()).background(Theme.background)
@@ -129,6 +131,7 @@
                         .environment(aiProposals)
                         .environment(apps)
                         .environment(startup)
+                        .environment(tidy)
                         .environment(Updater())
                         .environment(\.colorScheme, scheme)
                         .frame(width: screen.size.width, height: screen.size.height)
